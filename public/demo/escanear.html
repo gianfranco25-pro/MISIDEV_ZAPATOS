@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · Escanear</title>
+<link href="vendor/geist.css" rel="stylesheet">
+<link rel="stylesheet" href="nueva-base.css?v=20261117c">
+<script src="vendor/lucide.min.js" defer></script>
+<script src="pay-logos.js?v=20261117c"></script>
+<script src="nueva-core.js?v=20261117c"></script>
+<style>
+/* Escanear: misma estructura que ScanPage + InventoryCameraCapture + InventorySearchResults (compacto).
+   1) Barra: Cámara · Subir foto QR · Manual   2) Cámara → al leer se apaga y muestra «Código escaneado»
+   3) Acciones según estado   4) Resultados: filtros Color / Ubic. / Talla y tarjetas de par con sus piezas (se puede elegir otro par) */
+.demo button{height:30px;padding:0 12px;border-radius:999px;background:#fff;font-weight:600}
+.demo button[aria-pressed="true"]{background:#111;color:#fff}
+.scroll{position:absolute;left:0;right:0;top:90px;bottom:0;overflow-y:auto;scrollbar-width:none;padding:4px 16px 110px}
+.scroll::-webkit-scrollbar{display:none}
+.tb{display:flex;gap:8px}
+.tb button{flex:1 1 auto;justify-content:center;height:42px;padding:0 10px;border-radius:13px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.tb button[aria-pressed="true"]{border-color:var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+.tb button[aria-pressed="true"] svg{color:var(--gold)}
+.tb button:active{transform:scale(.97)}
+.code{margin-top:10px}
+.cam{height:330px;margin-top:10px}
+.read{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;height:48px;padding:0 16px;border-radius:14px;background:var(--card);font-size:13.5px;color:var(--muted)}
+.read output{font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;animation:pulse 600ms var(--ease)}
+@keyframes pulse{0%{color:var(--gold);transform:scale(1.06)}100%{transform:none}}
+
+.acts{display:flex;gap:8px;margin-top:14px}
+.act{flex:1 1 0;min-width:0;height:48px;padding:0 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.act span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act:active{transform:scale(.97)}
+.act--main{background:var(--ink);border-color:var(--ink);color:#fff}
+.h2{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 10px}
+.h2 h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.h2 span{font-size:13px;color:var(--muted)}
+.flt{display:flex;gap:6px}
+.flt label{position:relative;flex:1;min-width:0}
+.flt label span{position:absolute;left:12px;top:6px;font-size:10.5px;font-weight:600;color:var(--muted);pointer-events:none}
+.flt select{width:100%;height:46px;padding:14px 22px 0 11px;border-radius:13px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.flt label::after{content:"";position:absolute;right:11px;top:21px;width:6px;height:6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+.flt > button{flex:none;width:46px;height:46px;border-radius:13px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.cards{display:grid;gap:10px;margin-top:10px}
+.pc{position:relative;padding:14px;border-radius:20px;background:var(--card);border:1.5px solid transparent;text-align:left;width:100%;transition:border-color 150ms,box-shadow 150ms}
+.pc.is-sel{border-color:var(--ink);box-shadow:0 10px 24px -14px rgba(17,17,17,.35)}
+.pc__h{display:flex;align-items:center;gap:12px}
+.th{flex:none;width:46px;height:46px;border-radius:13px;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.pc__id{flex:1;min-width:0}
+.pc__id strong{display:block;font-size:15px;font-weight:600}
+.pc__id span{display:block;margin-top:1px;font-size:13px;color:var(--muted)}
+.pc__code{flex:none;text-align:right}
+.pc__code b{display:block;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.tag.scan{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}
+.tag.sel{background:var(--ink);color:#fff;margin-left:4px}
+.st-ok{color:var(--ok);font-weight:600}.st-sold{color:var(--danger);font-weight:600}
+.pieces{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.pz{padding:9px 10px;border-radius:12px;background:var(--soft);min-width:0}
+.pz.is-hit{background:color-mix(in srgb,var(--gold) 10%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
+.pz span{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.pz strong{display:block;margin-top:1px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz small{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:var(--muted)}
+.none{padding:22px 16px;border-radius:20px;background:var(--card);text-align:center;font-size:14px;color:var(--muted)}
+.fab.on{color:var(--ink);font-weight:600}
+.empty-r{display:none}
+
+/* ---------- Tablet y laptop: lectura a la izquierda (fija), resultados del modelo a la derecha ---------- */
+@container (min-width:640px){
+  .head{padding:24px 24px 0}
+  .scroll{position:static;flex:1;min-height:0;padding:18px 24px 28px}
+  #view{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:24px;align-items:start}
+  .lft{position:sticky;top:0}
+  .cam{height:300px}
+  .rgt .h2{margin-top:2px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .empty-r{display:grid;place-content:center;justify-items:center;gap:12px;min-height:420px;padding:32px;border-radius:22px;border:1.5px dashed var(--line);text-align:center;font-size:14px;line-height:1.45;color:var(--muted)}
+  .empty-r span{width:56px;height:56px;border-radius:16px;background:var(--card);display:grid;place-items:center;color:var(--ink-2)}
+  .empty-r b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+}
+@media (hover:hover) and (pointer:fine){.pc:not(.is-sel):hover{border-color:var(--line)}}
+</style>
+<script src="vitrina.js?v=misidev-redesign-20"></script>
+</head>
+<body>
+<div class="demo">Maqueta <span class="cur">Escanear</span> <span class="vw" role="group" aria-label="Tamaño de pantalla"></span> <span role="group" aria-label="Qué maqueta abre Vender">Vender abre: <button type="button" data-v="b">B</button> <button type="button" data-v="c">C</button></span> · Toca la cámara para simular una lectura.</div>
+<div class="app" id="app">
+  <div class="shell">
+    <div class="work">
+      <div class="sbar">9:41</div>
+      <header class="head"><h1>Escanear</h1></header>
+      <main class="scroll" id="scroll"><div id="view"></div></main>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Navegación"><a class="tab" href="inicio-v2.html" data-host="inicio"><i data-lucide="house" style="width:22px;height:22px"></i>Inicio</a><a class="tab" href="ventas.html" data-host="ventas"><i data-lucide="receipt-text" style="width:22px;height:22px"></i>Ventas</a><span class="fab on" aria-current="page"><span><i data-lucide="scan-line" style="width:26px;height:26px"></i></span>Escanear</span><a class="tab" href="#"><i data-lucide="package" style="width:22px;height:22px"></i>Stock</a><a class="tab" href="#"><i data-lucide="chart-column" style="width:22px;height:22px"></i>Reportes</a></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" role="dialog" aria-modal="true"><div id="sheetB"></div></section>
+</div>
+<script>
+/* Familias de ejemplo: al escanear un zapato se ve todo el inventario de ese modelo (como InventorySearchResults) */
+CATALOG['KB-0102'] = {kind:'Par', name:'Modelo C · Blanco', size:'38', base:0, max:0, locs:['—','—'], sold:true, sale:1842};
+const FAMILY = {
+  'Modelo A · Negro': ['KB-0390','KB-0391','KB-0392','KB-0393'],
+  'Modelo B · Camel': ['KB-0277','KB-0278'],
+  'Modelo C · Blanco': ['KB-0102']
+};
+const ORDER = ['KB-0391-IZQ', 'KB-0277-DER', 'KB-0102-IZQ'];
+let variant = new URLSearchParams(location.search).get('venta') === 'b' ? 'b' : 'c';   /* eligió la C */
+let camOn = true, manual = false, scanned = '', selected = '', k = 0, f = {color:'', loc:'', size:''};
+const FR = `<svg class="cam__fr" viewBox="0 0 76 76" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 20V10a8 8 0 0 1 8-8h10M56 2h10a8 8 0 0 1 8 8v10M74 56v10a8 8 0 0 1-8 8H56M20 74H10a8 8 0 0 1-8-8V56"/></svg>`;
+const base = c => c.replace(/-(IZQ|DER)$/, '');
+
+function results(){
+  const it = CATALOG[base(scanned)], fam = FAMILY[it.name] || [base(scanned)];
+  const pairs = fam.map(c => ({code:c, ...CATALOG[c]}));
+  const locs = [...new Set(pairs.flatMap(p => p.locs))].filter(l => l !== '—'), sizes = [...new Set(pairs.map(p => p.size))];
+  const shown = pairs.filter(p => (!f.loc || p.locs.includes(f.loc)) && (!f.size || p.size === f.size));
+  const sel = selected || base(scanned), selItem = CATALOG[sel];
+  const acts = selItem.sold
+    ? `<button type="button" class="act" data-go="devolucion">${ic('rotate-ccw',17)}<span>Devolución</span></button><button type="button" class="act" data-go="cambio">${ic('arrow-left-right',17)}<span>Cambio</span></button>`
+    : `<button type="button" class="act act--main" id="vender">${ic('shopping-cart',17)}<span>Vender</span></button><button type="button" class="act" data-soon="Trasladar">${ic('waypoints',17)}<span>Trasladar</span></button><button type="button" class="act" data-soon="Entregar">${ic('truck',17)}<span>Entregar</span></button>`;
+  const card = p => {
+    const isScan = p.code === base(scanned), isSel = p.code === sel, side = scanned.endsWith('-DER') ? 'DER' : 'IZQ';
+    return `<article class="pc ${isSel ? 'is-sel' : ''}" role="button" tabindex="0" data-pick="${p.code}" aria-pressed="${isSel}" aria-label="Seleccionar ${p.code}">
+      <header class="pc__h"><span class="th">${ic('footprints',20)}</span>
+        <span class="pc__id"><strong>${p.name}</strong><span>Talla ${p.size} · <span class="${p.sold ? 'st-sold' : 'st-ok'}" style="display:inline">${p.sold ? 'Vendido' : 'Disponible'}</span></span></span>
+        <span class="pc__code"><b>${p.code}</b>${isScan ? '<span class="tag scan">ESCANEADO</span>' : ''}${isSel && !isScan ? '<span class="tag sel">SELECCIONADO</span>' : ''}</span></header>
+      <div class="pieces">
+        <div class="pz ${isScan && side === 'IZQ' ? 'is-hit' : ''}"><span>Izquierdo</span><strong>${p.code}-IZQ</strong><small>Ubicación: ${p.locs[0]}</small></div>
+        <div class="pz ${isScan && side === 'DER' ? 'is-hit' : ''}"><span>Derecho</span><strong>${p.code}-DER</strong><small>Ubicación: ${p.locs[1]}</small></div>
+      </div></article>`;
+  };
+  return [`<div class="acts" role="group" aria-label="Acciones con el código ${sel}">${acts}</div>`, `<div class="h2"><h2>Resultados</h2><span>${plural(shown.length, 'par', 'pares')}</span></div>
+    ${it.sold ? `<p class="info" style="margin:0 2px 10px">Venta #${it.sale}</p>` : `<div class="flt">
+      <label><span>Color</span><select data-f="color"><option value="">Todos</option><option ${f.color ? 'selected' : ''}>${it.name.split(' · ')[1]}</option></select></label>
+      <label><span>Ubic.</span><select data-f="loc"><option value="">Todas</option>${locs.map(l => `<option ${f.loc === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label><span>Talla</span><select data-f="size"><option value="">Todas</option>${sizes.map(s => `<option ${f.size === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <button type="button" id="clearF" aria-label="Limpiar filtros">${ic('x',17,2.2)}</button></div>`}
+    <div class="cards">${shown.length ? shown.map(card).join('') : '<p class="none">Sin resultados. No hay inventario con esos filtros.</p>'}</div>`];
+}
+
+function render(){
+  const [acts, list] = scanned ? results() : ['', `<div class="empty-r"><span>${ic('scan-line',26)}</span><div><b>Escanea un código</b>Aquí verás el inventario del modelo: pares, piezas y ubicaciones.</div></div>`];
+  const v = `<div class="lft"><div class="tb" role="group" aria-label="Lectura">
+      <button type="button" id="tgCam" aria-pressed="${camOn}">${ic(camOn ? 'camera-off' : 'camera',16)}Cámara</button>
+      <button type="button" id="upload">${ic('image-up',16)}Foto QR</button>
+      <button type="button" id="tgMan" aria-pressed="${manual}">${ic('keyboard',16)}Manual</button></div>
+    ${manual ? `<div class="code"><input class="in" id="code" placeholder="Código" aria-label="Código" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="btn btn--ink" id="validar">${ic('scan-line',16)}Validar</button></div>` : ''}
+    ${camOn ? `<div class="cam"><button type="button" class="cam__read" id="read" aria-label="Simular lectura del QR (maqueta)">${FR}<span class="cam__tip">Apunta al QR del producto</span></button><span class="pill">Cámara lista para leer</span></div>` : ''}
+    ${scanned ? `<div class="read" aria-live="polite"><span>Código escaneado</span><output>${scanned}</output></div>` : ''}${acts}</div>
+    <div class="rgt">${list}</div>`;
+  $('view').innerHTML = v;
+  document.querySelectorAll('.demo [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === variant));
+  lucide.createIcons({attrs:{'aria-hidden':'true'}});
+}
+/* Como handleCameraDetect: guarda el código, apaga la cámara y muestra resultados */
+function read(raw){
+  const code = (raw || '').trim().toUpperCase();
+  if (!CATALOG[base(code)]){ say('Código no encontrado'); return; }
+  scanned = code; selected = ''; f = {color:'', loc:'', size:''}; camOn = false; manual = false;
+  render(); navigator.vibrate?.(10); $('scroll').scrollTop = 0;
+  if (CATALOG[base(code)].sold) say('Producto ya vendido · Presiona Devolución o Cambio');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-pick]'); if (!t) return;
+  if (t.dataset.v){ variant = t.dataset.v; render(); return; }
+  if (t.id === 'read'){ read(ORDER[k++ % ORDER.length]); return; }
+  if (t.id === 'tgCam'){ camOn = !camOn; render(); return; }
+  if (t.id === 'upload'){ read(ORDER[k++ % ORDER.length]); return; }
+  if (t.id === 'tgMan'){ manual = !manual; render(); if (manual) $('code').focus(); return; }
+  if (t.id === 'validar'){ read($('code').value); return; }
+  if (t.dataset.pick){ selected = t.dataset.pick; render(); return; }
+  if (t.id === 'clearF'){ f = {color:'', loc:'', size:''}; render(); return; }
+  /* openPrefilledFlow(routes.sales, {section:'nueva'}) con el par seleccionado */
+  if (t.id === 'vender'){ location.href = keep(`nueva-venta-${variant}.html?codigo=${encodeURIComponent(selected || base(scanned))}`); return; }
+  if (t.dataset.go === 'cambio'){ if (EMBED) host({go:'cambio', codigo:scanned}); else location.href = keep(`cambio.html?codigo=${encodeURIComponent(scanned)}`); return; }
+  if (t.dataset.go && EMBED){ say(`${t.dataset.go === 'cambio' ? 'Cambio' : 'Devolución'}: se abre con ${scanned} cargado`); return; }
+  if (t.dataset.go){ location.href = `ventas.html?section=${t.dataset.go === 'cambio' ? 'cambio' : 'resumen'}&codigo=${encodeURIComponent(scanned)}`; return; }
+  if (t.dataset.soon){ say(`${t.dataset.soon}: se abre con ${selected || base(scanned)} cargado`); return; }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset.f){ f[t.dataset.f] = t.value; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'code'){ e.preventDefault(); $('validar').click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.pick){ e.preventDefault(); e.target.click(); }
+});
+addEventListener('DOMContentLoaded', () => { mountViews('scan'); render(); });
+</script>
+</body>
+</html>

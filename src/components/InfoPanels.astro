@@ -1,0 +1,175 @@
+---
+import {
+  ONLINE_COMPARISON_ROWS,
+  ONLINE_DETAILS,
+  PLAN_COMPARISON_ROWS,
+  PLAN_DETAILS,
+  ROLES
+} from '@data/content';
+import { ONLINE_TIER_LIST, PLAN_LIST } from '@data/pricing';
+import { formatMoney, formatNumber } from '@domain/quote';
+---
+
+<div class="panel-source" id="panel-source">
+  <div class="shell">
+    <section class="info" id="info-roles">
+      <header class="info-head"><h2>Cuatro roles incluidos en los tres planes</h2></header>
+      <div class="info-body">
+        <dl class="roles-list">
+          {ROLES.map((role) => (
+            <div>
+              <dt>{role.name}</dt>
+              <dd>{role.description}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <footer class="info-foot"><a class="btn btn-primary" href="#cotizador">Simular cotización</a></footer>
+    </section>
+
+    {PLAN_LIST.map((plan) => {
+      const detail = PLAN_DETAILS[plan.key];
+      return (
+        <section class="info" id={detail.id} data-kind="plan">
+          <header class="info-head">
+            <h2>{plan.name}</h2>
+            <p class="info-sub"><span data-price-of={plan.key}>{formatMoney(plan.price)}</span> · Pago único inicial</p>
+          </header>
+          <div class="info-body">
+            <p>{detail.lead}</p>
+            <p>{detail.intro}</p>
+            <ul class="check-list">
+              {detail.bullets.map((bullet) => <li>{bullet}</li>)}
+            </ul>
+            <p class="info-note">{detail.note}</p>
+          </div>
+          <footer class="info-foot">
+            <button class="btn btn-primary" type="button" data-select-plan={plan.key}>Seleccionar y simular cotización</button>
+          </footer>
+        </section>
+      );
+    })}
+
+    <section class="info" id="info-pay">
+      <header class="info-head"><h2>Facilidades de pago</h2></header>
+      <div class="info-body">
+        <div class="pay-terms" role="group" aria-label="Facilidades de pago inicial">
+          <div>
+            <h3>Hasta 3 partes en 30 días (0% interés)</h3>
+            <p>Divide el pago inicial en las fechas que elijas dentro del primer mes, sin recargo adicional.</p>
+          </div>
+          <div>
+            <h3>Extensión hasta 60 días (+5% recargo)</h3>
+            <p>Si necesitas un poco más de plazo, puedes completar el pago hasta en 2 meses como máximo.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="info-foot"><a class="btn btn-primary" href="#cotizador">Simular cotización</a></footer>
+    </section>
+
+    <section class="info" id="info-compare-planes" data-wide>
+      <header class="info-head"><h2>Comparativa directa por función</h2></header>
+      <div class="info-body">
+        <p class="compare-note">Administrador, Colaborador, Caja, Almacén y soporte las 24 horas en los tres planes.</p>
+        <table class="cmp" role="table" aria-label="Tabla comparativa de funciones por plan">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Capacidad</th>
+              <th scope="col" role="columnheader">Operación</th>
+              <th scope="col" role="columnheader">Control</th>
+              <th scope="col" role="columnheader">Gestión Integral</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {PLAN_COMPARISON_ROWS.map((row) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{row.capability}</th>
+                <td role="cell" data-label="Operación" class={row.operacion ? 'is-yes' : 'is-no'}>{row.operacion ? 'Incluido' : 'No'}</td>
+                <td role="cell" data-label="Control" class={row.control ? 'is-yes' : 'is-no'}>{row.control ? 'Incluido' : 'No'}</td>
+                <td role="cell" data-label="Gestión Integral" class={row.integral ? 'is-yes' : 'is-no'}>{row.integral ? 'Incluido' : 'No'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <footer class="info-foot"><a class="btn btn-primary" href="#cotizador">Simular cotización</a></footer>
+    </section>
+
+    {ONLINE_TIER_LIST.map((tier) => {
+      const detail = ONLINE_DETAILS[tier.key];
+      return (
+        <section class="info" id={tier.panelId}>
+          <header class="info-head">
+            <h2>{tier.name}</h2>
+            <p class="info-sub">{tier.panelSub}</p>
+          </header>
+          <div class="info-body">
+            <p class="online-price is-panel">
+              <span class="op-from">Desde</span>
+              <span class="op-cur">S/</span>
+              <span class="op-num" data-online-price={tier.key}>{formatNumber(tier.price)}</span>
+            </p>
+            <p class="online-note">Cotización personalizada según el nivel elegido, el tamaño de tu catálogo y el alcance multimedia</p>
+            {tier.refName && <p class="info-ref">Referencia: {tier.refName}</p>}
+            <p>{detail.intro}</p>
+            <ul class="check-list">
+              {detail.coreFeatures.map((feat) => <li>{feat}</li>)}
+            </ul>
+            <h3>{detail.extraTitle}</h3>
+            <ul class="check-list">
+              {detail.extraFeatures.map((feat) => <li>{feat}</li>)}
+            </ul>
+          </div>
+          <footer class={`info-foot${tier.refUrl ? ' info-foot-row' : ''}`}>
+            <a class="btn btn-primary" href="#cotizador">Simular mi cotización</a>
+            {tier.refUrl && (
+              <a class="btn btn-outline" href={tier.refUrl} target="_blank" rel="noopener noreferrer">{tier.refLabel}</a>
+            )}
+          </footer>
+        </section>
+      );
+    })}
+
+    <section class="info" id="info-online-all">
+      <header class="info-head"><h2>Qué incluyen todos los niveles</h2></header>
+      <div class="info-body">
+        <p>Todos los niveles incluyen diseño adaptable, SEO, seguridad web, política de privacidad, Libro de Reclamaciones Virtual y soporte técnico. Cotización personalizada según el nivel elegido, el tamaño de tu catálogo y el alcance multimedia.</p>
+      </div>
+    </section>
+
+    <section class="info" id="info-online-compare" data-wide>
+      <header class="info-head"><h2>Comparativa rápida de tiendas online</h2></header>
+      <div class="info-body">
+        <p class="compare-note">Todos los niveles incluyen diseño adaptable, SEO, seguridad web, política de privacidad, Libro de Reclamaciones Virtual y soporte técnico.</p>
+        <table class="cmp cmp-wide" role="table" aria-label="Tabla comparativa de tiendas online">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Alcance</th>
+              <th scope="col" role="columnheader">MISIDEV Showcase</th>
+              <th scope="col" role="columnheader">MISIDEV Commerce</th>
+              <th scope="col" role="columnheader">MISIDEV Commerce Experience</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <th scope="row" role="rowheader">Precio</th>
+              {ONLINE_TIER_LIST.map((tier) => (
+                <td role="cell" data-label={tier.name} class="is-price" data-online-from={tier.key}>
+                  Desde {formatMoney(tier.price)}
+                </td>
+              ))}
+            </tr>
+            {ONLINE_COMPARISON_ROWS.map((row) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{row.scope}</th>
+                <td role="cell" data-label="MISIDEV Showcase" class={row.showcase.tone === 'yes' ? 'is-yes' : row.showcase.tone === 'no' ? 'is-no' : undefined}>{row.showcase.text}</td>
+                <td role="cell" data-label="MISIDEV Commerce" class={row.commerce.tone === 'yes' ? 'is-yes' : row.commerce.tone === 'no' ? 'is-no' : undefined}>{row.commerce.text}</td>
+                <td role="cell" data-label="MISIDEV Commerce Experience" class={row.experience.tone === 'yes' ? 'is-yes' : row.experience.tone === 'no' ? 'is-no' : undefined}>{row.experience.text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

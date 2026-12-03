@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import refLessaImg from '@assets/ref-lessa.jpg';
+import refKabuttImg from '@assets/ref-kabutt.jpg';
+import heroZapateriaImg from '@assets/hero-zapateria.jpg';
+import { ONLINE_TIER_LIST } from '@data/pricing';
+import { formatNumber } from '@domain/quote';
+
+const tierMedia = {
+  showcase: { img: refLessaImg, w: 1280, h: 800, alt: 'Portada del sitio web LES’SA de ejemplo para MISIDEV Showcase', loading: 'lazy' as const },
+  commerce: { img: refKabuttImg, w: 1280, h: 800, alt: 'Portada de la tienda virtual KABUTT de ejemplo para MISIDEV Commerce', loading: 'eager' as const },
+  experience: { img: heroZapateriaImg, w: 1600, h: 1067, alt: 'Ejemplo visual de portada editorial de calzado para MISIDEV Commerce Experience', loading: 'lazy' as const }
+};
+---
+
+<section class="online on-brand layer" id="tiendas-online" aria-labelledby="online-title">
+  <div class="shell">
+    <div class="layer-head" data-reveal>
+      <h2 id="online-title">¿También quieres vender tu calzado por internet?</h2>
+      <p class="lead">Aparte del sistema para tus tiendas físicas, diseñamos tu catálogo digital o tienda virtual a medida.</p>
+    </div>
+
+    <div class="showcase-3d" id="showcase" data-active="1">
+      <div class="sc3d-viewport" id="sc3d-viewport" role="region" aria-roledescription="carrusel" aria-label="Niveles de tienda online">
+        <div class="sc3d-track" id="sc3d-track">
+          {ONLINE_TIER_LIST.map((tier, idx) => {
+            const media = tierMedia[tier.key];
+            const isCenter = idx === 1;
+            return (
+              <article
+                class={`sc3d-card sc3d-tone-${tier.tone}${isCenter ? ' is-center' : ''}`}
+                data-sc-index={idx}
+                data-panel-id={tier.panelId}
+                tabindex={isCenter ? '0' : '-1'}
+                aria-label={`${tier.name}, desde S/ ${formatNumber(tier.price)}`}
+              >
+                <div class="sc3d-head">
+                  <div>
+                    <h3 class="sc3d-name">{tier.name}</h3>
+                    <p class="sc3d-sub">{tier.sub}</p>
+                  </div>
+                  <div class="sc3d-meta">
+                    <span class="sc3d-price"><small>Desde</small> S/&nbsp;<b data-online-price={tier.key}>{formatNumber(tier.price)}</b></span>
+                    <span class="sc3d-badge">{tier.badge}</span>
+                  </div>
+                </div>
+                <div class={`sc3d-media${tier.key === 'experience' ? ' sc3d-media-editorial' : ''}`}>
+                  <Image
+                    src={media.img}
+                    width={media.w}
+                    height={media.h}
+                    format="webp"
+                    quality={82}
+                    loading={media.loading}
+                    decoding="async"
+                    alt={media.alt}
+                    draggable="false"
+                  />
+                  {tier.key === 'experience' && (
+                    <div class="sc3d-editorial-ui" aria-hidden="true">
+                      <span class="sc3d-ed-tag">Ejemplo visual · 3D + Campañas</span>
+                      <div class="sc3d-ed-copy">
+                        <strong>Colección Invierno</strong>
+                        <span>Portadas dinámicas, acceso con Google y «Mis pedidos»</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div class="sc3d-foot">
+                  <p class="sc3d-desc">{tier.cardDesc}</p>
+                  <span class="sc3d-hint" aria-hidden="true">Presiona para más detalles</span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="sc3d-bar">
+        <div class="sc3d-nav" role="group" aria-label="Cambiar nivel de tienda online">
+          <button class="sc3d-arrow" id="sc3d-prev" type="button" aria-label="Nivel anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+          </button>
+          <div class="sc3d-pills" role="tablist" aria-label="Elegir nivel de tienda online">
+            {ONLINE_TIER_LIST.map((tier, idx) => (
+              <button class="sc3d-pill" type="button" role="tab" data-sc-pill={idx} aria-selected={idx === 1 ? 'true' : 'false'}>
+                {tier.shortName}
+              </button>
+            ))}
+          </div>
+          <button class="sc3d-arrow" id="sc3d-next" type="button" aria-label="Nivel siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+
+        <div class="sc3d-actions">
+          <a class="btn btn-primary" id="sc3d-detail-btn" href="#info-online-middle" data-panel aria-haspopup="dialog">Ver todo lo que incluye</a>
+          <a class="btn btn-outline" id="sc3d-ref-btn" href="https://kabutt-pagina.vercel.app/" target="_blank" rel="noopener noreferrer">Ver referencia KABUTT</a>
+          <a class="link-btn" href="#info-online-compare" data-panel aria-haspopup="dialog">Comparar los tres niveles</a>
+        </div>
+      </div>
+      <p class="visually-hidden" id="sc3d-live" aria-live="polite"></p>
+    </div>
+  </div>
+</section>

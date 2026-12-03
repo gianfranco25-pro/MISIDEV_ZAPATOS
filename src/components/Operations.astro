@@ -1,0 +1,147 @@
+---
+import { Image } from 'astro:assets';
+import qrStorageImg from '@assets/calzado-almacen-qr.jpg';
+import { ROLES } from '@data/content';
+---
+
+<section class="ops layer" id="que-incluye" aria-labelledby="ops-title">
+  <div class="shell">
+    <div class="layer-head" data-reveal>
+      <h2 id="ops-title">Salón, caja y almacén en un solo lugar.</h2>
+      <p class="lead">Cuatro flujos pensados para la rotación real de una zapatería.</p>
+    </div>
+
+    <div class="flow">
+      <div class="workflow-tabs" role="tablist" aria-label="Procesos diarios del sistema MISIDEV">
+        <button class="workflow-tab" type="button" role="tab" id="tab-ventas" aria-selected="true" aria-controls="panel-ventas" tabindex="0">Venta y caja</button>
+        <button class="workflow-tab" type="button" role="tab" id="tab-qr" aria-selected="false" aria-controls="panel-qr" tabindex="-1">Stock y QR</button>
+        <button class="workflow-tab" type="button" role="tab" id="tab-traslados" aria-selected="false" aria-controls="panel-traslados" tabindex="-1">Traslados</button>
+        <button class="workflow-tab" type="button" role="tab" id="tab-equipo" aria-selected="false" aria-controls="panel-equipo" tabindex="-1">Equipo</button>
+      </div>
+
+      <div class="workflow-panel" id="panel-ventas" role="tabpanel" aria-labelledby="tab-ventas">
+        <div class="panel-text">
+          <h3>Cobros rápidos, devoluciones y cambios ordenados</h3>
+          <p>Cobra en segundos y registra devoluciones o cambios de producto vendido sobre la venta original.</p>
+          <ul class="check-list">
+            <li>Permisos separados por rol.</li>
+            <li>Devoluciones de productos vinculadas al ticket de venta.</li>
+            <li>Cambios de producto vendido y reportes desde el plan Control.</li>
+          </ul>
+        </div>
+        <div class="art art-receipts" role="img" aria-label="Ejemplo con datos de muestra: un comprobante de venta y el cambio de producto vendido sobre la misma venta">
+          <p class="art-tag">Datos de muestra</p>
+          <div class="receipt">
+            <p class="rc-title">Comprobante de venta</p>
+            <p class="rc-line"><span>Botín de cuero negro, talla 39</span><b>S/ 189</b></p>
+            <p class="rc-line rc-total"><span>Total</span><b>S/ 189</b></p>
+            <p class="rc-line"><span>Medio de pago</span><b>Efectivo</b></p>
+          </div>
+          <div class="receipt receipt-change">
+            <p class="rc-title">La misma venta</p>
+            <p class="rc-line"><span>Cambio de producto vendido</span><b>S/ 189</b></p>
+            <p class="rc-line rc-total"><span>Total</span><b>S/ 189</b></p>
+            <p class="rc-line"><span>Diferencia</span><b>S/ 0</b></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-panel" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr">
+        <div class="panel-text">
+          <h3>Tallas y sedes al instante con código QR</h3>
+          <p>Escanea cualquier caja desde el celular para ver cuántos pares quedan por local.</p>
+          <ul class="check-list">
+            <li>Stock por modelo, talla y color.</li>
+            <li>Escaneo con cámara o lector QR.</li>
+            <li>Stock compartido entre tiendas y almacenes.</li>
+          </ul>
+        </div>
+        <div class="art art-qr">
+          <Image
+            src={qrStorageImg}
+            width={1200}
+            height={896}
+            format="webp"
+            quality={82}
+            loading="lazy"
+            decoding="async"
+            alt="Estantería de madera de un almacén de zapatería con cajas numeradas por talla y un par de botines de cuero listos para traslado"
+          />
+          <p class="art-tag">Datos de muestra</p>
+          <div class="box-label etiqueta" role="group" aria-label="Etiqueta de caja de ejemplo con datos de muestra">
+            <p class="bl-model">Botín de cuero negro</p>
+            <p class="bl-size"><span>Talla</span><b>39</b></p>
+            <div class="bl-qr" aria-hidden="true">
+              <svg viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges">
+                <path fill-rule="evenodd" d="M0 0h3v3H0zM1 1v1h1V1zM8 0h3v3H8zM9 1v1h1V1zM0 8h3v3H0zM1 9v1h1V9z"></path>
+                <path d="M4 0h1v1H4zM6 1h1v1H6zM4 2h2v1H4zM0 4h1v1H0zM2 4h2v1H2zM5 4h1v2H5zM7 4h2v1H7zM9 5h2v1H9zM4 6h1v2H4zM6 7h2v1H6zM8 8h3v1H8zM9 10h2v1H9zM5 9h2v2H5zM3 5h1v1H3z"></path>
+              </svg>
+            </div>
+            <ul class="bl-loc">
+              <li><span>Tienda</span><b>9</b></li>
+              <li><span>Almacén</span><b>18</b></li>
+              <li><span>Segunda tienda</span><b>7</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-panel" id="panel-traslados" role="tabpanel" aria-labelledby="tab-traslados">
+        <div class="panel-text">
+          <h3>Ingresos y traslados sin duplicar pares</h3>
+          <p>Mueve pares entre almacén y tiendas sabiendo siempre quién envió y quién recibió.</p>
+          <ul class="check-list">
+            <li>Ingresos por lote en cada sede.</li>
+            <li>Historial con origen y destino.</li>
+            <li>Entregas al personal desde Control.</li>
+          </ul>
+        </div>
+        <div class="art art-shelves" role="img" aria-label="Ejemplo con datos de muestra: 6 pares pasan del almacén a la tienda">
+          <p class="art-tag">Datos de muestra</p>
+          <div>
+            <p class="shelf-name">Almacén</p>
+            <div class="boxes"><i>36</i><i>37</i><i>38</i><i>39</i><i>40</i><i>41</i><i>42</i><i>43</i><i>38</i><i>39</i><i>40</i><i>41</i></div>
+          </div>
+          <div class="transfer">
+            <span>6 pares</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"></path></svg>
+          </div>
+          <div>
+            <p class="shelf-name">Tienda</p>
+            <div class="boxes"><i>36</i><i>37</i><i>38</i><i>39</i><i>40</i><i>41</i><i class="is-new" style="--k:0">38</i><i class="is-new" style="--k:1">39</i><i class="is-new" style="--k:2">40</i><i class="is-new" style="--k:3">41</i><i class="is-new" style="--k:4">42</i><i class="is-new" style="--k:5">43</i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-panel" id="panel-equipo" role="tabpanel" aria-labelledby="tab-equipo">
+        <div class="panel-text">
+          <h3>Ventas, asistencia y comisiones claras</h3>
+          <p>Mide cuánto vende cada colaborador y liquida sus pagos sin hojas sueltas.</p>
+          <ul class="check-list">
+            <li>Ranking por vendedor en Control.</li>
+            <li>Entradas y salidas en Gestión Integral.</li>
+            <li>Comisiones y adelantos en Gestión Integral.</li>
+          </ul>
+        </div>
+        <div class="art art-team">
+          <p class="art-tag">Datos de muestra</p>
+          <ul class="role-chips">
+            {ROLES.map((role) => (
+              <li>{role.name}</li>
+            ))}
+          </ul>
+          <table class="mini">
+            <caption>Ventas por vendedor</caption>
+            <tbody>
+              <tr><th scope="row">Vendedor 1</th><td><span class="bar" style="--w:100%"></span></td><td><b>42</b></td></tr>
+              <tr><th scope="row">Vendedor 2</th><td><span class="bar" style="--w:74%"></span></td><td><b>31</b></td></tr>
+              <tr><th scope="row">Vendedor 3</th><td><span class="bar" style="--w:57%"></span></td><td><b>24</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="more-links ops-more"><a class="link-btn" href="#info-roles" data-panel>Ver los cuatro roles</a></p>
+  </div>
+</section>

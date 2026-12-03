@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import refLessaImg from '@assets/ref-lessa.jpg';
+import refKabuttImg from '@assets/ref-kabutt.jpg';
+import heroZapateriaImg from '@assets/hero-zapateria.jpg';
+import { OFFICIAL_COMBO_LIST, ONLINE_TIERS, PLANS } from '@data/pricing';
+import { formatMoney } from '@domain/quote';
+
+const defaultComboId = 'conectada';
+const defaultCombo = OFFICIAL_COMBO_LIST.find((c) => c.id === defaultComboId)!;
+
+const comboImages = {
+  arranque: { img: refLessaImg, w: 1280, h: 800, alt: 'Vista previa del catálogo web LES’SA' },
+  conectada: { img: refKabuttImg, w: 1280, h: 800, alt: 'Vista previa de la tienda virtual KABUTT' },
+  todo: { img: heroZapateriaImg, w: 1600, h: 1067, alt: 'Vista previa de portada editorial de calzado' }
+} as const;
+---
+
+<section class="campaign layer" id="campana" aria-labelledby="campaign-title">
+  <div class="shell campaign-grid">
+    <div class="campaign-panel" data-reveal>
+      <p class="campaign-kicker" id="campaign-deadline-label">Combo 2 sistemas en promo · Campaña Navidad · Hasta el 24 dic</p>
+      <h2 id="campaign-title">2 sistemas juntos: gestión en tienda y tu tienda online.</h2>
+      <p class="campaign-sub" id="campaign-sub">
+        Lleva el sistema de ventas e inventario junto con tu página web con 10% de ahorro y empieza a pagar en cuotas sin recargo.
+      </p>
+
+      <div class="combo-picker" role="tablist" aria-label="Elegir combo de dos sistemas: gestión en tienda más tienda online">
+        {OFFICIAL_COMBO_LIST.map((combo) => {
+          const listSum = PLANS[combo.planKey].price + ONLINE_TIERS[combo.webKey].price;
+          const savings = listSum - combo.price;
+          const isSelected = combo.id === defaultComboId;
+          return (
+            <button
+              class="combo-pick"
+              type="button"
+              role="tab"
+              data-combo-tab={combo.id}
+              aria-selected={isSelected ? 'true' : 'false'}
+              tabindex={isSelected ? '0' : '-1'}
+            >
+              <span class="cp-left">
+                <strong class="cp-title">{combo.shortTitle}</strong>
+                <span class="cp-pair">{combo.pairLabel}</span>
+              </span>
+              <span class="cp-right">
+                <span class="cp-amt"><small>Desde</small> {formatMoney(combo.price)}</span>
+                <span class="cp-off"><s>{formatMoney(listSum)}</s> · -{formatMoney(savings)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="campaign-cta-row">
+        <button class="btn btn-primary" type="button" id="campaign-sim-btn" data-select-combo={defaultCombo.id}>
+          Simular {defaultCombo.shortTitle} · {formatMoney(defaultCombo.price)}
+        </button>
+        <a class="link-btn" href="#cotizador">Otra mezcla (-10%)</a>
+      </div>
+    </div>
+
+    <div class="campaign-stage on-brand" data-reveal>
+      <p class="twin-formula" aria-label="Dos sistemas incluidos en el combo">
+        <span>1. Sistema de ventas e inventario</span>
+        <b aria-hidden="true">+</b>
+        <span>2. Tienda online a medida</span>
+      </p>
+
+      <div class="twin-stage" id="twin-stage" data-combo={defaultComboId}>
+        <figure class="twin-web">
+          {OFFICIAL_COMBO_LIST.map((combo) => {
+            const media = comboImages[combo.id];
+            return (
+              <Image
+                id={`twin-img-${combo.id}`}
+                class={combo.id === defaultComboId ? 'is-on' : undefined}
+                src={media.img}
+                width={media.w}
+                height={media.h}
+                format="webp"
+                quality={82}
+                loading="lazy"
+                decoding="async"
+                alt={media.alt}
+              />
+            );
+          })}
+          <figcaption class="twin-web-tag" id="twin-web-tag">{defaultCombo.webTag}</figcaption>
+        </figure>
+
+        <div class="twin-pos" aria-label="Vista resumida de tu sistema en tienda física">
+          <div class="tp-head">
+            <span id="twin-pos-tag">{defaultCombo.posTag}</span>
+            <b class="tp-sync" id="twin-sync-badge">{defaultCombo.sync}</b>
+          </div>
+          <p class="tp-item"><span>Botín cuero negro · T39</span><b>S/&nbsp;189</b></p>
+          <div class="tp-stock">
+            <div><span>Mostrador</span><b>9 pares</b></div>
+            <div><span>En la web</span><b id="twin-web-state">{defaultCombo.webState}</b></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="twin-caption" id="twin-caption">{defaultCombo.caption}</p>
+
+      <dl class="twin-perks" data-promo-only aria-label="Beneficios incluidos hasta el 24 de diciembre">
+        <div><dt>60 días · 0%</dt><dd>3 partes sin recargo</dd></div>
+        <div><dt>8 meses Nube</dt><dd>+2 meses gratis</dd></div>
+        <div><dt>Catálogo listo</dt><dd>Carga inicial incluida</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

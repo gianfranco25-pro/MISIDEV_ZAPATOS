@@ -1,0 +1,185 @@
+/* ---------- Campaña 2 sistemas en combo: escenario visual doble (gestión en tienda + web) ---------- */
+.campaign {
+  background: #f3f6fb;
+  border-bottom: 1px solid var(--line);
+}
+.campaign-grid {
+  display: grid; gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.campaign-panel { display: grid; gap: 0.95rem; align-content: center; min-width: 0; }
+.campaign-kicker {
+  font-size: 0.85rem; font-weight: 800; color: var(--brand-text);
+  letter-spacing: 0.01em; max-width: none;
+}
+.campaign-panel h2 {
+  font-size: clamp(1.8rem, 1rem + 2.3vw, 2.65rem);
+  line-height: 1.04;
+}
+.campaign-sub {
+  font-size: 0.96rem; line-height: 1.45; color: var(--ink-2);
+  max-width: 52ch;
+}
+
+.combo-picker {
+  display: grid; gap: 0.55rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.combo-pick {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.85rem;
+  min-height: 4.15rem; padding: 0.7rem 1rem; text-align: left; width: 100%; min-width: 0;
+  background: var(--ground); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 11px;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.combo-pick:active { transform: scale(0.985); }
+.combo-pick[aria-selected="true"] {
+  background: #ffffff;
+  border-color: var(--brand-fill);
+  box-shadow: 0 0 0 1.5px var(--brand-fill), 0 8px 20px rgba(11, 59, 214, 0.08);
+}
+.cp-left { display: grid; gap: 0.12rem; min-width: 0; }
+.cp-title { font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+.combo-pick[aria-selected="true"] .cp-title { color: var(--brand-text); }
+.cp-pair { font-size: 0.84rem; color: var(--ink-2); }
+.cp-right { display: grid; gap: 0.12rem; text-align: right; flex: none; }
+.cp-amt { font-stretch: 80%; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--ink); white-space: nowrap; }
+.cp-amt small { font-stretch: 100%; font-size: 0.74rem; font-weight: 600; color: var(--ink-2); margin-right: 0.18rem; }
+.cp-off { font-size: 0.78rem; font-weight: 750; color: var(--brand-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-off s { color: var(--ink-2); font-weight: 500; }
+
+.campaign-cta-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1.35rem;
+}
+.campaign-cta-row .btn { flex: 1 1 auto; }
+@media (max-width: 26rem) {
+  .combo-pick { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+  .cp-right { text-align: left; display: flex; align-items: baseline; gap: 0.5rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .combo-pick:not([aria-selected="true"]):hover { border-color: var(--control-line); background: #fafcff; }
+}
+
+.campaign-stage {
+  background: radial-gradient(ellipse 80% 65% at 45% 35%, rgba(11, 59, 214, 0.36) 0%, rgba(7, 26, 102, 0) 72%), var(--deep);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+  display: grid; gap: 1rem; min-width: 0;
+  box-shadow: 0 20px 44px rgba(5, 10, 36, 0.18);
+}
+
+.twin-formula {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem;
+  max-width: none;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.82rem; font-weight: 700; color: #ffffff;
+}
+.twin-formula span {
+  padding: 0.24rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.twin-formula b { color: #dfe8ff; font-weight: 800; }
+
+.twin-stage {
+  position: relative;
+  min-height: 15.5rem;
+  display: grid;
+  align-items: start;
+}
+.twin-web {
+  position: relative;
+  width: min(86%, 33rem);
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #050a24;
+  box-shadow: 0 16px 34px rgba(2, 6, 26, 0.44);
+}
+.twin-web img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  opacity: 0; transform: scale(1.02);
+  transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+}
+.twin-web img.is-on { opacity: 1; transform: scale(1); }
+.twin-web-tag {
+  position: absolute; top: 0.65rem; left: 0.65rem; z-index: 2;
+  padding: 0.24rem 0.65rem; border-radius: 6px;
+  background: rgba(5, 10, 36, 0.86); border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.78rem; font-weight: 700; color: #ffffff;
+}
+.twin-pos {
+  position: relative; z-index: 3;
+  justify-self: end;
+  margin-top: -5.5rem;
+  width: min(21.5rem, 90%);
+  background: #ffffff; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 12px;
+  padding: 0.85rem 1.05rem;
+  display: grid; gap: 0.5rem;
+  box-shadow: 0 18px 36px rgba(2, 6, 26, 0.44);
+}
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+.tp-sync {
+  padding: 0.14rem 0.55rem; border-radius: 999px;
+  background: #eef3ff; color: var(--brand-text); font-size: 0.74rem; font-weight: 800; white-space: nowrap;
+}
+.tp-item {
+  max-width: none; display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem;
+  padding-block: 0.4rem; border-block: 1px solid var(--line); font-size: 0.92rem; font-weight: 650;
+}
+.tp-item b { font-stretch: 80%; font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tp-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 1rem; font-size: 0.82rem; }
+.tp-stock > div { display: flex; align-items: baseline; gap: 0.4rem; white-space: nowrap; }
+.tp-stock span { color: var(--ink-2); }
+.tp-stock b { font-weight: 800; color: var(--brand-text); font-variant-numeric: tabular-nums; }
+
+.twin-caption {
+  max-width: none; font-size: 0.94rem; line-height: 1.45; color: var(--on-brand-2);
+}
+.twin-perks {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+  padding-top: 0.85rem; border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.twin-perks > div { display: grid; gap: 0.12rem; min-width: 0; }
+.twin-perks dt { font-stretch: 90%; font-size: 0.98rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
+.twin-perks dd { font-size: 0.8rem; line-height: 1.3; color: var(--on-brand-2); }
+
+@media (max-width: 26rem) {
+  .twin-pos { width: 94%; margin-top: -3.5rem; padding: 0.7rem 0.85rem; }
+  .twin-perks { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
+  .twin-perks > div { display: flex; justify-content: space-between; align-items: baseline; }
+}
+
+/* Laptop y escritorio: presencia amplia y legible sin desaprovechar pantalla */
+@media (min-width: 60rem) {
+  .campaign > .shell { max-width: calc(85rem + 2 * var(--gutter)); }
+  .campaign-grid {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+  }
+  .campaign-panel { gap: 1.15rem; }
+  .campaign-kicker { font-size: 0.94rem; }
+  .campaign-panel h2 { font-size: clamp(2.35rem, 2.9vw, 3.15rem); }
+  .campaign-sub { font-size: 1.05rem; }
+  .combo-picker { gap: 0.65rem; }
+  .combo-pick { min-height: 4.85rem; padding: 0.9rem 1.2rem; }
+  .cp-title { font-size: 1.125rem; }
+  .cp-pair { font-size: 0.9rem; }
+  .cp-amt { font-size: 1.5rem; }
+  .cp-off { font-size: 0.84rem; }
+  .campaign-cta-row .btn { min-height: 3.25rem; padding-inline: 1.5rem; font-size: 1.05rem; }
+  .campaign-stage { padding: clamp(1.65rem, 2.5vw, 2.25rem); gap: 1.15rem; }
+  .twin-formula { font-size: 0.88rem; }
+  .twin-stage { min-height: 20rem; }
+  .twin-pos { width: min(23.5rem, 84%); margin-top: -6.25rem; padding: 1rem 1.2rem; }
+  .twin-caption { font-size: 0.98rem; }
+  .twin-perks dt { font-size: 1.08rem; }
+  .twin-perks dd { font-size: 0.84rem; }
+}

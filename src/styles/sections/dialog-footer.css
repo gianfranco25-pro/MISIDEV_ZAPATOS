@@ -1,0 +1,83 @@
+/* ---------- Cierre y pie ---------- */
+.closing { background: var(--deep); color: #ffffff; padding-block: clamp(3rem, 7vw, 5rem); }
+.closing-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 2.5rem; }
+.closing h2 { font-size: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem); max-width: 24ch; }
+.site-footer { background: var(--deep); color: #ffffff; border-top: 1px solid rgba(255, 255, 255, 0.22); padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom)); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; color: var(--on-brand-2); text-decoration: none; font-size: 0.9375rem; }
+
+/* ---------- Panel lateral único ---------- */
+.info-panel {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0;
+  width: min(34rem, 92vw); max-width: none; height: 100dvh; max-height: none;
+  background: var(--ground); color: var(--ink);
+  border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  box-shadow: var(--shadow-sheet); overflow: hidden;
+}
+.info-panel[data-wide] { width: min(62rem, 92vw); }
+.info-panel[open] { display: flex; flex-direction: column; animation: panel-in 260ms var(--ease-drawer); }
+.info-panel.is-closing { animation: panel-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.info-panel::backdrop { background: var(--scrim); }
+.info-panel[open]::backdrop { animation: fade-in 260ms var(--ease-out); }
+.info-panel.is-closing::backdrop { animation: fade-out 200ms linear forwards; }
+.sheet-handle-bar { display: none; touch-action: none; justify-content: center; padding: 0.75rem 0 0.25rem; min-height: 2.75rem; cursor: grab; flex: none; }
+.sheet-handle { width: 2.5rem; height: 0.3125rem; border-radius: 3px; background: var(--control-line); }
+.panel-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem 1rem; border-bottom: 1px solid var(--line); }
+.panel-titles { min-width: 0; display: grid; gap: 0.375rem; }
+.panel-head h2 { font-size: clamp(1.5rem, 1.1rem + 1vw, 1.875rem); }
+.panel-sub { max-width: none; color: var(--ink-2); font-size: 1.0625rem; }
+.info-panel[data-kind="plan"] .panel-sub { font-stretch: 75%; font-weight: 800; font-size: 2rem; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.panel-close { flex: none; min-width: 2.75rem; }
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.5rem 1.5rem; }
+.panel-body:focus-visible { outline-offset: -3px; }
+.info-body { display: grid; gap: 1.125rem; align-content: start; padding-top: 1.5rem; }
+.info-body h3 { font-size: 1.125rem; margin-top: 0.5rem; }
+.info-body .check-list { font-size: 1rem; }
+.info-ref { font-weight: 700; color: var(--brand-text); }
+.info-note { font-size: 0.9375rem; color: var(--ink-2); padding-top: 1rem; border-top: 1px solid var(--line); }
+.info-foot { flex: none; padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--ground); }
+.info-foot .btn { width: 100%; }
+.info-foot-row { display: grid; gap: 0.6rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 30rem) { .info-foot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.info-panel .roles-list { gap: 1.25rem; }
+.info-panel .cmp { margin-top: 0; }
+.info-panel .cmp thead th { position: sticky; top: 0; z-index: 1; background: var(--ground); }
+/* Sin JS el contenido del panel es una sección normal al final de la página */
+.panel-source { background: var(--surface); }
+.panel-source .info { padding-block: 2rem; border-top: 1px solid var(--line); }
+.panel-source .info:first-child { border-top: 0; }
+.panel-source .info-head h2 { font-size: 1.75rem; }
+.panel-source .info-sub { margin-top: 0.25rem; color: var(--ink-2); }
+.panel-source .info-foot { padding: 1rem 0 0; border: 0; background: none; }
+.js .panel-source { display: none; }
+@keyframes panel-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes panel-out { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (max-width: 47.99rem) {
+  .info-panel, .info-panel[data-wide] { inset: auto 0 0 0; width: 100%; height: 88dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; }
+  .info-panel[open] { animation: sheet-up 320ms var(--ease-drawer); }
+  .info-panel.is-closing { animation: sheet-down 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .sheet-handle-bar { display: flex; }
+  .panel-head { padding-top: 0.5rem; }
+}
+
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+  .btn, .icon-btn, .chip, .seg-btn, .size-btn, .workflow-tab, .tier-btn, .scale .col i, .tier-fee, .tier-icon .v, .ts-results dd, .quote-total dd, .link-btn, .faq-tab, .sc3d-card, .sc3d-pill, .sc3d-arrow, .sc3d-hint { transition-duration: 1ms !important; }
+  .btn:active, .size-btn:active, .seg-btn:active, .chip:active, .tier-btn:active, .sc3d-arrow:active { transform: none !important; }
+  .info-panel[open] { animation: fade-in 160ms linear !important; }
+  .info-panel.is-closing { animation: fade-out 160ms linear forwards !important; }
+  .info-panel[open]::backdrop { animation: fade-in 160ms linear !important; }
+  .info-panel.is-closing::backdrop { animation: fade-out 160ms linear forwards !important; }
+  .faq-ans { transition-duration: 1ms !important; }
+  .part-chip, .cal-nav, .cal-auto, .cd-n, .cd-n::before, .cd-pip { transition-duration: 1ms !important; }
+  .cal-day:active .cd-n, .part-chip:active, .cal-nav:active, .cal-auto:active { transform: none !important; }
+}
+
+@media (min-width: 64rem) and (max-width: 74.99rem) { .tier-fee { font-size: 1.25rem; } }
+

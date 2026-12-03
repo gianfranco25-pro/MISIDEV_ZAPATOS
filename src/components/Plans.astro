@@ -1,0 +1,118 @@
+---
+import { PLAN_LIST } from '@data/pricing';
+import { formatMoney, formatNumber } from '@domain/quote';
+import { splitAmount } from '@domain/schedule';
+
+const SHARED_INCLUDED = [
+  'Varias tiendas y depósitos',
+  '4 roles de equipo',
+  'Soporte 24 horas',
+  '6 meses de Nube incluidos'
+] as const;
+---
+
+<section class="plans layer" id="planes" aria-labelledby="plans-title">
+  <div class="shell">
+    <div class="layer-head" data-reveal>
+      <h2 id="plans-title">Solo el sistema: pago único inicial.</h2>
+      <p class="lead">Elige el nivel de control que necesita tu zapatería. Sin cobros mensuales por vendedor ni por tienda.</p>
+    </div>
+
+    <ul class="plan-shared" aria-label="Incluido en los tres planes">
+      {SHARED_INCLUDED.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+
+    <!-- Selector segmentado móvil con indicador deslizante GPU: compara los 3 precios sin scrollear -->
+    <div class="plan-switcher" id="plan-switcher" role="tablist" aria-label="Elegir plan del sistema" style="--active-idx: 0">
+      <span class="plan-sw-glider" aria-hidden="true"></span>
+      {PLAN_LIST.map((plan, idx) => (
+        <button
+          class="plan-sw-tab"
+          type="button"
+          role="tab"
+          id={`plan-tab-${plan.key}`}
+          data-plan-tab={plan.key}
+          aria-controls={`plan-card-${plan.key}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? '0' : '-1'}
+        >
+          <span class="psw-name">{plan.shortName}</span>
+          <strong class="psw-price">{formatMoney(plan.price)}</strong>
+        </button>
+      ))}
+    </div>
+
+    <div class="plan-cols" id="plan-cols">
+      {PLAN_LIST.map((plan, idx) => {
+        const firstInstallment = splitAmount(plan.price, 3)[0] ?? plan.price;
+        const isFirst = idx === 0;
+
+        return (
+          <article
+            class={`plan-col${plan.featured ? ' is-featured' : ''}${isFirst ? ' is-mobile-active' : ''}`}
+            id={`plan-card-${plan.key}`}
+            data-plan-card={plan.key}
+            data-reveal
+            style={`--reveal-i:${idx}`}
+            aria-labelledby={`plan-${plan.key}-title`}
+          >
+            <header class="plan-head">
+              <p class="plan-kicker">
+                <span>{plan.step}</span>
+                <span aria-hidden="true">·</span>
+                <span>{plan.tag}</span>
+              </p>
+              <h3 id={`plan-${plan.key}-title`}>{plan.name}</h3>
+              <p class="plan-audience">{plan.audience}</p>
+            </header>
+
+            <div class="plan-pricing">
+              <p class="plan-price">
+                <span class="cur">S/</span>
+                <span data-price-num={plan.key}>{formatNumber(plan.price)}</span>
+                <span class="plan-unit">pago único</span>
+              </p>
+              <p class="plan-installment">
+                o 3 partes de <strong>{formatMoney(firstInstallment)}</strong> sin interés
+              </p>
+            </div>
+
+            <div class="plan-features">
+              <p class={`plan-inherit${!isFirst ? ' is-step-up' : ''}`}>{plan.inheritsLabel}</p>
+              <ul class="plan-list" aria-label={`Capacidades del plan ${plan.name}`}>
+                {plan.highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="plan-actions">
+              <button
+                class={`btn ${plan.featured ? 'plan-btn-flagship' : 'btn-ink'}`}
+                type="button"
+                data-select-plan={plan.key}
+              >
+                Cotizar {plan.name}
+              </button>
+              <a class="btn btn-outline plan-detail-btn" href={`#info-plan-${plan.key}`} data-panel aria-haspopup="dialog">
+                Ver detalle
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <p class="plan-swipe-hint" aria-hidden="true">Desliza o toca arriba para comparar los 3 planes</p>
+
+    <div class="plan-notes">
+      <p class="plan-pay"><span>Hasta 3 partes en 30 días (0% interés)</span><span>Extensión hasta 60 días (+5% recargo)</span></p>
+      <p class="more-links">
+        <a class="link-btn" href="#info-pay" data-panel>Facilidades de pago</a>
+        <a class="link-btn" href="#info-compare-planes" data-panel>Comparar los tres planes</a>
+      </p>
+    </div>
+  </div>
+</section>

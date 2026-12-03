@@ -1,0 +1,108 @@
+/* MISIDEV · planes. Una familia (Archivo variable), campo azul, etiqueta de caja como componente propio. */
+
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --surface: #eaf0f6;
+  --ink: #050a24;
+  --ink-2: #43506b;
+  --brand-text: #0b3bd6;
+  --brand-fill: #0b3bd6;
+  --deep: #071a66;
+  --deep-fixed: #071a66;
+  --on-brand: #ffffff;
+  --on-brand-2: #dfe8ff;
+  --cal-disabled: #515f7a;
+  --line: #d4deec;
+  --control-line: #6b7a95;
+  --error: #b42318;
+  --focus: #0b3bd6;
+  --scrim: rgba(5, 10, 36, 0.6);
+  --shadow-sheet: 0 18px 48px rgba(5, 10, 36, 0.22);
+
+  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --header: 4rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --space: clamp(3rem, 7vw, 6rem);
+  --max: 76rem;
+  --radius: 8px;
+  --line-w: 1px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 4.1rem;
+  background: var(--ground);
+  accent-color: var(--brand-fill);
+  scrollbar-color: var(--control-line) var(--ground);
+  scrollbar-gutter: stable;
+}
+html.panel-open { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-width: 0;
+  overflow-x: clip;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--ground);
+  caret-color: var(--brand-text);
+}
+
+h1, h2, h3, p, figure, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input { font: inherit; color: inherit; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--brand-fill); color: #ffffff; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.on-brand :focus-visible { outline-color: #ffffff; }
+.etiqueta.on-brand :focus-visible { outline-color: #ffffff; }
+
+a[href], button:not(:disabled), summary, label[for], input[type="range"], [role="tab"], [role="button"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+button, .btn, summary, [role="tab"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
+
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link:focus {
+  position: fixed; z-index: 100;
+  top: 0.5rem; left: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--ink); color: var(--ground);
+  border-radius: var(--radius);
+}
+

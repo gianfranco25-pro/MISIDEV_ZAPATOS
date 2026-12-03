@@ -1,0 +1,100 @@
+---
+import { SYSTEM_MODULES, SYSTEM_SWATCHES } from '@data/content';
+import { inkFor } from '@domain/color';
+---
+
+<section class="sys on-brand layer" id="tu-sistema" aria-labelledby="sys-title">
+  <div class="shell sys-grid">
+    <div class="sys-side">
+      <div class="sys-head">
+        <h2 id="sys-title">Así se ve tu sistema.</h2>
+        <p class="lead">Pantallas reales del sistema con tu color. Elige el equipo y el módulo.</p>
+      </div>
+      <div class="sys-controls" id="sys-controls">
+        <fieldset class="sys-group">
+          <legend>Equipo</legend>
+          <div class="sys-row sys-row-3">
+            <button class="sys-btn" type="button" data-device="celular" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>
+              <span>Celular</span>
+            </button>
+            <button class="sys-btn" type="button" data-device="tablet" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"></rect><path d="M11 16.5h2"></path></svg>
+              <span>Tablet</span>
+            </button>
+            <button class="sys-btn" type="button" data-device="laptop" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.5"></rect><path d="M2.5 19h19"></path></svg>
+              <span>Laptop</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="sys-group">
+          <legend>Módulo</legend>
+          <div class="sys-row sys-row-wrap">
+            {SYSTEM_MODULES.map((mod, idx) => (
+              <button class="sys-btn" type="button" data-module={mod.key} aria-pressed={idx === 0 ? 'true' : 'false'}>
+                <span>{mod.label}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="sys-group">
+          <legend>Color</legend>
+          <div class="sys-row sys-swatches">
+            {SYSTEM_SWATCHES.map((sw, idx) => (
+              <button
+                class="sys-sw"
+                type="button"
+                data-color={sw.hex}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                aria-label={sw.label}
+                title={sw.label}
+              >
+                <i style={`--sw:${sw.hex};--sw-ink:${inkFor(sw.hex)}`}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                </i>
+              </button>
+            ))}
+          </div>
+          <label class="sys-custom" id="sys-custom">
+            <input type="color" id="sys-color" value="#7c3aed" />
+            <span class="sys-custom-chip" aria-hidden="true"></span>
+            <span class="sys-custom-t">Tu color</span>
+            <output id="sys-hex" for="sys-color">#7C3AED</output>
+          </label>
+        </fieldset>
+
+        <fieldset class="sys-group">
+          <legend>Tema</legend>
+          <div class="sys-row sys-row-2">
+            <button class="sys-btn" type="button" data-theme-sys="claro" aria-pressed="true"><span>Claro</span></button>
+            <button class="sys-btn" type="button" data-theme-sys="oscuro" aria-pressed="false"><span>Oscuro</span></button>
+          </div>
+        </fieldset>
+
+        <div class="sys-group">
+          <label for="sys-name">Nombre de la tienda</label>
+          <input class="sys-input" id="sys-name" type="text" maxlength="24" placeholder="Tu tienda" autocomplete="off" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sys-stage" id="sys-stage" data-device="laptop" aria-describedby="sys-desc">
+      <p class="visually-hidden" id="sys-desc" aria-live="polite"></p>
+      <div class="sys-fit" id="sys-fit">
+        <div class="sys-dev" id="sys-dev">
+          <div class="sys-lid">
+            <div class="sys-screen" id="sys-screen">
+              <p class="sys-screen-status" id="sys-screen-status" role="status" aria-live="polite">
+                Cargando vista previa del sistema...
+              </p>
+            </div>
+          </div>
+          <div class="sys-base" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

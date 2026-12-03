@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventas · Resumen (laptop y tablet)</title>
+<link href="vendor/geist.css" rel="stylesheet">
+<script src="vendor/lucide.min.js"></script>
+<script src="pay-logos.js?v=20261118a"></script>
+<link rel="stylesheet" href="periodo.css?v=20261118a">
+<script src="periodo.js?v=20261118a"></script>
+<!--
+  Ventas · Resumen para laptop y tablet, dentro de maqueta-v2.html (que pone menú, barra superior, rol, tema y datos).
+  Modo Operate (impeccable): una tabla que se lee de un vistazo y el informe fijo al lado; nada de cajas dentro de cajas.
+  - Una sola superficie para la lista: totales en una franja sin recuadros, cabecera de columnas y filas con separador.
+  - Montos de totales y métodos ocultos con un solo botón «Mostrar montos» (en el celular se ocultan uno por uno).
+  - Período y vendedor como en SaleFilterBar: ventana flotante con «Hoy | Personalizado» y calendario; lista de vendedores.
+  - Mismas acciones por estado y permiso (getSaleActions) y mismos textos de confirmación (quickActionCopy).
+  - Tablet: el pago pasa debajo del producto. Tablet vertical: el informe se desliza sobre la lista.
+-->
+<style>
+:root{
+  --bg:#121110;--panel:#1c1b18;--panel-2:#24221e;--press:#2c2a25;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+  --text:#f4f1ea;--text-2:#c9c3b6;--muted:#a29b8d;
+  --gold:#d9b46c;--gold-text:#d9b46c;--gold-ink:#1d1607;--gold-soft:rgba(217,180,108,.14);
+  --ok:#7fd1a1;--ok-soft:rgba(127,209,161,.12);--danger:#f08a7a;--danger-soft:rgba(240,138,122,.13);--info:#8ab4ff;--info-soft:rgba(138,180,255,.13);
+  --sk:rgba(255,255,255,.06);--scrim:rgba(0,0,0,.55);--pop:0 24px 60px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  --font:'Geist Variable',Geist,-apple-system,system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1);--r:22px;color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#eef0f3;--panel:#fff;--panel-2:#f4f4f6;--press:#e9e9ec;--line:rgba(17,17,17,.08);--line-2:rgba(17,17,17,.14);
+  --text:#111;--text-2:#3c3c43;--muted:#66666d;--gold-text:#8a5f1d;--gold-soft:rgba(166,120,45,.12);
+  --ok:#17663f;--ok-soft:#e4f4ea;--danger:#b42318;--danger-soft:#fde8e6;--info:#1d5fd1;--info-soft:#e4edfb;
+  --sk:rgba(17,17,17,.06);--scrim:rgba(17,17,17,.35);--pop:0 24px 60px -18px rgba(17,17,17,.35),0 0 0 1px rgba(17,17,17,.06);color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+html:not([data-embed]) body{padding:14px}
+html[data-embed] body{background:transparent!important}
+body{font-family:var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+svg{display:block;flex:none}
+::selection{background:var(--gold-soft);color:var(--text)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
+*{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.pg{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px;container-type:inline-size}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 6px 0}
+.hd h1{margin:0;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
+.seg{display:flex;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.seg button{height:36px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text-2);transition:background-color 150ms var(--ease),color 150ms var(--ease)}
+.seg button[aria-selected="true"]{background:var(--panel-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+
+/* Filtros: período y vendedor (abren ventana), estados como pestañas de texto, montos */
+.tools{display:flex;align-items:center;gap:8px;min-width:0;padding:0 2px}
+.fbtn{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap;transition:border-color 150ms var(--ease)}
+.fbtn svg{color:var(--muted)}
+.fbtn[aria-expanded="true"]{border-color:var(--gold)}
+.fbtn small{font-size:13px;font-weight:500;color:var(--muted)}
+.tabs{flex:1;min-width:0;display:flex;gap:2px;margin-left:8px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;height:40px;padding:0 11px;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;transition:color 150ms var(--ease)}
+.tab[aria-pressed="true"]{color:var(--text);font-weight:600}
+.tab[aria-pressed="true"]::after{content:"";position:absolute;left:11px;right:11px;bottom:4px;height:2px;border-radius:2px;background:var(--gold)}
+.eye{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:var(--text-2)}
+.eye[aria-pressed="true"]{color:var(--text);background:var(--panel)}
+
+/* ---------- Lista: una sola superficie ---------- */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;min-height:0}
+.sheet{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sum{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 28px;padding:18px 20px 16px;border-bottom:1px solid var(--line)}
+.st{min-width:0}
+.st span{display:block;font-size:12.5px;color:var(--muted)}
+.st b{display:block;margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.st b.hid{color:var(--muted);letter-spacing:.12em}
+.pays{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto;align-self:center}
+.pay{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text-2);white-space:nowrap}
+.pay .lg{width:20px;height:20px;border-radius:6px;overflow:hidden}
+.pay b{font-weight:600;color:var(--text)}
+.pay i{font-style:normal;color:var(--muted)}
+
+.tbl{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,150px) max-content max-content;align-content:start;column-gap:16px}
+.tbl.colab{grid-template-columns:120px minmax(0,1fr) minmax(0,150px) max-content}
+.th{grid-column:1/-1;display:grid;grid-template-columns:subgrid;position:sticky;top:0;z-index:1;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted)}
+.th .r{text-align:right}
+.row{position:relative;grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:12px 20px;cursor:pointer;transition:background-color 120ms var(--ease)}
+.row + .row{border-top:1px solid var(--line)}
+.row[aria-current="true"]{background:var(--panel-2)}
+.row[aria-current="true"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.est{min-width:0}
+.est__l{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600}
+.est__r{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+[data-st="aprobado"] .dot{background:var(--ok)}
+[data-st="rechazado"] .dot{background:var(--danger)}
+[data-st="devolucion"] .est__l,[data-st="devolucion_reingresada"] .est__l{color:var(--info)}
+.prod{display:flex;align-items:center;gap:12px;min-width:0}
+.sw{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 0 0 1px var(--line-2)}
+.sw.light{color:#3a3832}
+.pt{min-width:0}
+.pt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt span{display:block;margin-top:1px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt em{font-style:normal;color:var(--gold-text);font-weight:600}
+.pt .pv-in{display:none}
+.pv{min-width:0}
+.pv b{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.pv b .lg{width:18px;height:18px;border-radius:5px;overflow:hidden;flex:none}
+.pv span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{text-align:right;font-size:15.5px;font-weight:600;white-space:nowrap}
+.amt i{font-style:normal;color:var(--muted);font-weight:500}
+[data-st="rechazado"] .amt{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.acts{display:flex;justify-content:flex-end;gap:6px;min-width:78px}
+.ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--text-2);transition:background-color 120ms var(--ease),color 120ms var(--ease),transform 120ms var(--ease)}
+.ib--ok{background:var(--ok-soft);color:var(--ok)}
+.ib--no{color:var(--danger)}
+.ib--info{background:var(--info-soft);color:var(--info)}
+.res{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ib:active,.btn:active,.fbtn:active{transform:scale(.97)}
+
+.pager{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px;border-top:1px solid var(--line)}
+.pg-b{min-width:34px;height:34px;padding:0 6px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text-2);display:grid;place-items:center}
+.pg-b[aria-current="page"]{background:var(--gold);color:var(--gold-ink)}
+.pg-b:disabled{opacity:.35;cursor:default}
+.pg-dots{color:var(--muted);padding:0 2px}
+
+.state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted)}
+.state svg{color:var(--text-2)}
+.state b{font-size:16px;font-weight:600;color:var(--text)}
+.state .btn{margin-top:8px}
+.sk{display:block;border-radius:7px;background:var(--sk)}
+.skrow{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:16px 20px}
+.skrow + .skrow{border-top:1px solid var(--line)}
+
+/* ---------- Informe: plano, secciones con filas, sin recuadros dentro ---------- */
+.detail{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dt-scroll{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 4px}
+.dt-in{animation:dtIn 180ms var(--ease)}
+@keyframes dtIn{from{opacity:.4;transform:translateY(4px)}}
+.dt-top{display:flex;align-items:center;gap:8px}
+.dt-top .when{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.dt-close{display:none;width:36px;height:36px;margin:-6px -8px -6px 4px;border-radius:11px;place-items:center;color:var(--text-2)}
+.dt-hero{padding:12px 0 16px}
+.dt-hero small{font-size:13px;color:var(--muted)}
+.dt-hero h3{display:flex;align-items:baseline;gap:2px;margin:2px 0 0;font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.dt-hero h3 .cur{font-size:17px;font-weight:500;color:var(--muted);margin-right:4px}
+.dt-hero h3 .dec{color:var(--muted)}
+.dt-hero p{margin:6px 0 0;font-size:13.5px;color:var(--text-2)}
+.badge{align-self:center;margin-left:10px;padding:3px 9px;border-radius:999px;background:var(--panel-2);font-size:12px;font-weight:600;letter-spacing:0;color:var(--text-2)}
+.dt-sec{padding:14px 0;border-top:1px solid var(--line)}
+.dt-sec h4{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.dl{display:grid;gap:7px;margin:0}
+.dl div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.dl dt{color:var(--text-2)}
+.dl dd{margin:0;font-weight:600;white-space:nowrap}
+.dl .gain dt,.dl .gain dd{color:var(--ok)}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0}
+.pr + .pr{border-top:1px dashed var(--line)}
+.pr .sw{grid-row:span 2}
+.pr b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .p{font-size:14px;font-weight:600;white-space:nowrap}
+.pr .m{grid-column:2/-1;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .m i{font-style:normal;font-weight:600;color:var(--text-2)}
+.tag{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--gold-soft);color:var(--gold-text)}
+.payr{display:flex;align-items:center;gap:12px}
+.payr .lg{width:30px;height:30px;border-radius:9px;overflow:hidden;flex:none}
+.payr div{flex:1;min-width:0;font-size:14px;font-weight:600}
+.payr small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.payr strong{font-size:14.5px;font-weight:600;white-space:nowrap}
+.hist{position:relative;display:grid;gap:10px;padding-left:18px}
+.hist::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1.5px;background:var(--line-2)}
+.ev{position:relative;display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.ev::before{content:"";position:absolute;left:-18px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--muted)}
+.ev.done::before{border-color:var(--ok);background:var(--ok)}
+.ev.rejected::before{border-color:var(--danger);background:var(--danger)}
+.ev strong{font-weight:600}
+.ev span{color:var(--muted);white-space:nowrap}
+.dt-foot{display:flex;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line)}
+.dt-foot .btn{flex:1}
+.dt-foot .res{flex:1;justify-content:center;height:44px}
+.dt-empty{flex:1;display:grid;place-content:center;justify-items:center;gap:10px;padding:28px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:13px;font-size:14.5px;font-weight:600;white-space:nowrap;transition:background-color 120ms var(--ease),transform 120ms var(--ease)}
+.btn--gold{background:var(--gold);color:var(--gold-ink)}
+.btn--ghost{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+.btn--danger{background:var(--danger-soft);color:var(--danger)}
+.btn--info{background:var(--info-soft);color:var(--info)}
+.btn--solid-danger{background:#c4271b;color:#fff}
+
+/* Ventanas flotantes: período y vendedor */
+.pop{position:fixed;z-index:35;width:320px;padding:16px;border-radius:18px;background:var(--panel);box-shadow:var(--pop);opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity 140ms var(--ease),transform 160ms var(--ease)}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop--menu{width:240px;padding:6px}
+
+/* Diálogo de confirmación (como maqueta-v2) */
+.dlg-scrim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity 150ms var(--ease)}
+.dlg-scrim.on{opacity:1;pointer-events:auto;transition-duration:200ms}
+.dlg{width:min(480px,100%);max-height:calc(100% - 24px);overflow-y:auto;padding:28px 28px 24px;border-radius:24px;background:var(--panel);box-shadow:var(--pop);transform:scale(.96);transition:transform 150ms var(--ease)}
+.dlg-scrim.on .dlg{transform:scale(1);transition-duration:200ms}
+.dlg h2{margin:0;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.dlg p{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--text-2)}
+.dlg__acts{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.dlg__acts .btn{min-width:130px;height:48px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);cursor:pointer}
+.opt + .opt{margin-top:8px}
+.opt input{accent-color:var(--gold);width:18px;height:18px;margin:0}
+.opt b{display:block;font-size:14px;font-weight:600}
+.opt span{display:block;font-size:12.5px;color:var(--muted)}
+.fld{margin-top:14px}
+.fld label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+.fld input,.fld textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);font-size:14.5px;outline:none;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--gold)}
+.dlg h3{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;z-index:50;padding:10px 16px;border-radius:14px;background:var(--text);color:var(--panel);font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:transform 220ms var(--ease),opacity 180ms var(--ease)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.dt-scrim{display:none}
+
+@media (hover:hover) and (pointer:fine){
+  .row:hover:not([aria-current="true"]){background:color-mix(in srgb,var(--panel-2) 55%,transparent)}
+  .fbtn:hover{border-color:var(--line-2)}
+  .tab:hover{color:var(--text)}
+  .eye:hover,.seg button:hover:not([aria-selected="true"]){color:var(--text)}
+  .ib:hover{background:var(--panel-2);color:var(--text)}
+  .ib--ok:hover{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+  .ib--no:hover{background:var(--danger-soft)}
+  .ib--info:hover{background:color-mix(in srgb,var(--info) 22%,transparent);color:var(--info)}
+  .pg-b:not(:disabled):not([aria-current]):hover{background:var(--panel-2);color:var(--text)}
+  .btn--gold:hover{background:#e3c182}
+  .btn--ghost:hover{background:var(--press)}
+}
+/* Tablet: el pago pasa debajo del producto */
+@container (max-width:1000px){
+  .body{grid-template-columns:minmax(0,1fr) 320px}
+  .tbl{grid-template-columns:104px minmax(0,1fr) max-content max-content}
+  .tbl.colab{grid-template-columns:104px minmax(0,1fr) max-content}
+  .tbl .pv,.tbl .th .c-pv,.skrow .x-pv{display:none}
+  .pt .pv-in{display:block}
+  .eye span{display:none}
+  .pays{margin-left:0}
+}
+/* Tablet vertical: el informe se desliza sobre la lista */
+@container (max-width:760px){
+  .hd{flex-direction:column;align-items:flex-start;gap:12px}
+  .tools{flex-wrap:wrap}
+  .tabs{order:3;flex-basis:100%;margin-left:0}
+  .body{grid-template-columns:minmax(0,1fr)}
+  .detail{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(400px,92%);border-radius:var(--r) 0 0 var(--r);box-shadow:var(--pop);transform:translateX(105%);transition:transform 240ms var(--ease)}
+  .pg.dt-open .detail{transform:none}
+  .dt-close{display:grid}
+  .dt-scrim{display:block;position:fixed;inset:0;z-index:29;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity 200ms var(--ease)}
+  .pg.dt-open .dt-scrim{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .dt-in{animation:none}
+  .detail,.toast,.dlg,.dlg-scrim,.pop{transition-duration:0ms!important}
+  .ib:active,.btn:active,.fbtn:active{transform:none}
+}
+</style>
+<script src="vitrina.js?v=misidev-redesign-20"></script>
+</head>
+<body>
+<div class="pg" id="pg">
+  <header class="hd">
+    <h1>Ventas</h1>
+    <div class="seg" role="tablist" aria-label="Secciones de ventas">
+      <button type="button" role="tab" aria-selected="true">Resumen</button>
+      <button type="button" role="tab" aria-selected="false" data-go="venta">Nueva venta</button>
+      <button type="button" role="tab" aria-selected="false" data-go="cambio">Cambio</button>
+    </div>
+  </header>
+  <div class="tools" id="tools"></div>
+  <div class="body">
+    <section class="sheet" id="master" aria-label="Ventas"></section>
+    <div class="dt-scrim" id="dtScrim"></div>
+    <aside class="detail" id="detail" aria-label="Informe de la venta"></aside>
+  </div>
+</div>
+<div class="pop" id="popPeriod" role="dialog" aria-label="Período de ventas"></div>
+<div class="pop pop--menu" id="popSeller"></div>
+<div class="dlg-scrim" id="dlgScrim" aria-hidden="true"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" id="dlg"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ic = (n, s = 18, w = 2) => `<i data-lucide="${n}" style="width:${s}px;height:${s}px" stroke-width="${w}"></i>`;
+const draw = () => lucide.createIcons({attrs:{'aria-hidden':'true'}});
+const money = new Intl.NumberFormat('es-PE', {style:'currency', currency:'PEN'});
+const num = new Intl.NumberFormat('es-PE');
+const plural = (n, a, b) => `${num.format(n)} ${n === 1 ? a : b}`;
+const QS = new URLSearchParams(location.search);
+const host = msg => { if (parent !== window) parent.postMessage({kabutt:1, ...msg}, '*'); };
+if (QS.get('embed') === 'desk') document.documentElement.dataset.embed = 'desk';
+const setTheme = t => { document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; };
+setTheme(QS.get('tema') || 'dark');
+addEventListener('message', e => { if (location.origin !== 'null' && e.origin !== location.origin) return; if (e.data && e.data.kabutt && e.data.theme) setTheme(e.data.theme); });
+
+/* Mismos datos de ejemplo que ventas.html (celular) */
+const PAY = {efectivo:'Efectivo', yape:'Yape', plin:'Plin', transferencia:'Transferencia', tarjeta:'Tarjeta', izipay:'Izipay'};
+const ST = {pendiente:'Pendiente', aprobado:'Aprobada', rechazado:'Rechazada', devolucion:'Devuelta', devolucion_reingresada:'Reingresada'};
+const STATUS_TABS = [['','Todas'],['pendiente','Pendientes'],['aprobado','Aprobadas'],['rechazado','Rechazadas'],['devolucion','Devueltas'],['devolucion_reingresada','Reingresadas']];
+const SALES_OK = [
+  {id:1042, t:'10:42', st:'pendiente', total:289, pay:'yape', seller:'Vendedor 2', p:'[Modelo A]', code:'KB-0391', color:'Negro', left:'Tienda Centro', right:'Tienda Centro', size:'39', sw:'#1c1c1c'},
+  {id:1041, t:'10:05', st:'aprobado', total:518, pay:'efectivo', seller:'Vendedor 1', p:'[Modelo B]', code:'KB-0277', color:'Camel', left:'Tienda Centro', right:'Depósito', size:'41', sw:'#a8743f', more:'1 par más', pairs:2, extra:[{p:'[Modelo C]', code:'KB-0280', color:'Blanco', size:'41', left:'Depósito', right:'Depósito', sw:'#d9d6cf', price:259}]},
+  {id:1039, t:'09:31', st:'devolucion', total:199, pay:'tarjeta', seller:'Vendedor 2', p:'[Modelo D]', code:'KB-0102', color:'Blanco', left:'Depósito', right:'Depósito', size:'38', sw:'#d9d6cf'},
+  {id:1037, t:'09:02', st:'rechazado', total:240, pay:'plin', seller:'Vendedor 3', p:'[Modelo E]', code:'KB-0450', color:'Rojo', left:'Galería Norte', right:'Tienda Centro', size:'40', sw:'#9f2a2a'}
+];
+const SALES_BIG = [
+  {id:104231, t:'23:59', st:'pendiente', total:12480.5, pay:'transferencia', seller:'Aleksandra Wiśniewska-Kowalczyk', p:'Botín Chelsea Cuero Engrasado Edición Limitada', code:'KB-PAR-000391-IZQ', color:'Marrón tabaco', left:'Almacén Central Lurín · Pasillo 14', right:'Tienda Mall del Sur · Vitrina 2', size:'44.5', sw:'#5a3b22', more:'3 pares más', pairs:4},
+  ...SALES_OK.slice(1)
+];
+const PAYMAP_OK = [['yape',289,1],['efectivo',518,1],['plin',240,1]];
+const PAYMAP_BIG = [['transferencia',112480.5,38],['efectivo',8518,22],['yape',4289.9,51],['tarjeta',2199,7],['plin',940,3],['izipay',80,1]];
+const LIGHT_SW = ['#d9d6cf'];
+
+let role = QS.get('role') === 'colaborador' ? 'colaborador' : 'admin';
+let dataMode = ['ok','big','loading','empty','error'].includes(QS.get('data')) ? QS.get('data') : 'ok';
+let status = '', seller = '', page = 1, selId = null, showMoney = false;
+let period = KPeriod.initial(), pdraft = null;
+let sales = (dataMode === 'big' ? SALES_BIG : SALES_OK).map(s => ({...s}));
+
+const admin = () => role === 'admin';
+const list = () => dataMode === 'empty' ? [] : sales.filter(s => (!status || s.st === status) && (!seller || s.seller === seller));
+const sel = () => list().find(s => s.id === selId);
+const swc = s => LIGHT_SW.includes(s.sw) ? 'sw light' : 'sw';
+const lg = m => `<span class="lg">${LOGO[m]}</span>`;
+const amount = v => { const [a, d] = v.toFixed(2).split('.'); return `S/ ${num.format(+a)}<i>.${d}</i>`; };
+const estIcon = s => s.st === 'devolucion' ? ic('undo-2',13,2.6) : s.st === 'devolucion_reingresada' ? ic('check',13,2.6) : '<span class="dot"></span>';
+
+/* Acciones por estado y permiso (getSaleActions). En la fila, íconos; en el informe, botones con texto. */
+function actions(s, big){
+  if (s.st === 'pendiente' && admin()) return big
+    ? `<button type="button" class="btn btn--danger" data-act="reject" data-id="${s.id}">${ic('x',17,2.4)}Rechazar</button><button type="button" class="btn btn--gold" data-act="approve" data-id="${s.id}">${ic('check',17,2.6)}Aprobar</button>`
+    : `<button type="button" class="ib ib--no" data-act="reject" data-id="${s.id}" aria-label="Rechazar venta ${s.id}" title="Rechazar">${ic('x',16,2.4)}</button><button type="button" class="ib ib--ok" data-act="approve" data-id="${s.id}" aria-label="Aprobar venta ${s.id}" title="Aprobar">${ic('check',16,2.6)}</button>`;
+  if (s.st === 'devolucion' && admin()) return big
+    ? `<button type="button" class="btn btn--info" data-act="reenter" data-id="${s.id}">${ic('check',17,2.4)}Aceptar devolución</button>`
+    : `<button type="button" class="ib ib--info" data-act="reenter" data-id="${s.id}" aria-label="Aceptar devolución de la venta ${s.id}" title="Aceptar devolución">${ic('check-check',16,2.4)}</button>`;
+  if (s.st === 'aprobado') return big
+    ? `<button type="button" class="btn btn--ghost" data-act="return" data-id="${s.id}">${ic('undo-2',17)}Devolver</button><button type="button" class="btn btn--ghost" data-act="exchange" data-id="${s.id}">${ic('arrow-left-right',17)}Cambiar</button>`
+    : `<button type="button" class="ib" data-act="return" data-id="${s.id}" aria-label="Devolver venta ${s.id}" title="Devolver">${ic('undo-2',16)}</button><button type="button" class="ib" data-act="exchange" data-id="${s.id}" aria-label="Cambiar venta ${s.id}" title="Cambiar">${ic('arrow-left-right',16)}</button>`;
+  return `<span class="res">${ic(s.st === 'rechazado' ? 'x' : s.st === 'pendiente' ? 'clock' : 'check',15,2.4)}${ST[s.st]}</span>`;
+}
+
+function tools(){
+  return `<button type="button" class="fbtn" id="periodBtn" aria-haspopup="dialog" aria-expanded="${$('popPeriod').classList.contains('on')}">${ic('calendar-days',17)}${KPeriod.label(period)}${ic('chevron-down',15)}</button>
+    ${admin() ? `<button type="button" class="fbtn" id="sellerBtn" aria-haspopup="menu" aria-expanded="${$('popSeller').classList.contains('on')}">${ic('user-round',17)}${seller ? seller : '<small>Vendedor:</small> Todos'}${ic('chevron-down',15)}</button>` : ''}
+    <div class="tabs" role="group" aria-label="Estado">${STATUS_TABS.map(([v, l]) => `<button type="button" class="tab" data-st-f="${v}" aria-pressed="${status === v}">${l}</button>`).join('')}</div>
+    ${admin() ? `<button type="button" class="eye" id="eye" aria-pressed="${showMoney}" title="${showMoney ? 'Ocultar' : 'Mostrar'} totales y montos por método">${ic(showMoney ? 'eye-off' : 'eye',17)}<span>${showMoney ? 'Ocultar montos' : 'Mostrar montos'}</span></button>` : ''}`;
+}
+
+function rowHtml(s){
+  return `<div class="row" role="listitem" tabindex="${s.id === selId ? 0 : -1}" aria-current="${s.id === selId}" data-id="${s.id}" data-st="${s.st}">
+    <div class="est"><span class="est__l">${estIcon(s)}${ST[s.st]}</span><span class="est__r">#${s.id} · ${s.t}</span></div>
+    <div class="prod"><span class="${swc(s)}" style="background:${s.sw}">${ic('footprints',17)}</span>
+      <div class="pt"><b title="${s.p}">${s.p}</b><span>${s.code} · ${s.color} · T ${s.size}${s.more ? ` · <em>+ ${s.more}</em>` : ''}</span><span class="pv-in">${PAY[s.pay]} · ${s.seller}</span></div></div>
+    <div class="pv"><b>${lg(s.pay)}${PAY[s.pay]}</b><span title="${s.seller}">${s.seller}</span></div>
+    ${admin() ? `<span class="amt">${amount(s.total)}</span>` : ''}
+    <div class="acts">${actions(s, false)}</div>
+  </div>`;
+}
+
+function master(){
+  const cols = admin() ? 5 : 4;
+  if (dataMode === 'loading') return `<div class="sum" aria-hidden="true"><div class="st"><span class="sk" style="width:60px;height:10px"></span><span class="sk" style="width:40px;height:20px;margin-top:8px"></span></div></div>
+    <div class="tbl${admin() ? '' : ' colab'}" aria-busy="true">${[1,2,3,4].map(() => `<div class="skrow"><span class="sk" style="height:30px"></span><span class="sk" style="height:34px"></span><span class="sk x-pv" style="height:30px"></span>${admin() ? '<span class="sk" style="height:16px;width:80px"></span>' : ''}<span class="sk" style="height:34px;width:78px"></span></div>`).join('')}</div><span class="sr" role="status">Cargando ventas…</span>`;
+  if (dataMode === 'error') return `<div class="state" role="alert">${ic('wifi-off',28)}<b>No se pudieron cargar las ventas</b>Revisa tu conexión e inténtalo de nuevo.<button type="button" class="btn btn--ghost" id="retry">${ic('rotate-cw',16)}Reintentar</button></div>`;
+  const ls = list(), pageTotal = ls.reduce((a, s) => a + s.total, 0), periodTotal = dataMode === 'big' ? 128427.4 : pageTotal;
+  const hid = v => showMoney ? `<b>${v}</b>` : `<b class="hid" aria-label="Oculto">···</b>`;
+  const pm = (dataMode === 'big' ? PAYMAP_BIG : PAYMAP_OK).filter(([, , n]) => n > 0);
+  const sum = `<div class="sum"><div class="st"><span>Ventas</span><b>${num.format(ls.length)}</b></div>
+    ${admin() ? `<div class="st"><span>Total página</span>${hid(money.format(pageTotal))}</div><div class="st"><span>${KPeriod.sumLabel(period)}</span>${hid(money.format(periodTotal))}</div>
+      ${ls.length ? `<div class="pays" aria-label="Por método de pago">${pm.map(([m, t, n]) => `<span class="pay">${lg(m)}${PAY[m]} <b>${num.format(n)}</b>${showMoney ? ` <i>· ${money.format(t)}</i>` : ''}</span>`).join('')}</div>` : ''}` : ''}</div>`;
+  if (!ls.length) return sum + `<div class="state">${ic('receipt-text',28)}<b>Sin ventas</b>${status || seller ? 'No hay ventas con estos filtros.' : 'No hay ventas en este período.'}${status || seller ? '' : `<button type="button" class="btn btn--gold" data-go="venta">${ic('plus',16,2.4)}Nueva venta</button>`}</div>`;
+  const pages = dataMode === 'big' ? 12 : 1;
+  return sum + `<div class="tbl${admin() ? '' : ' colab'}" role="list" aria-label="Ventas">
+      <div class="th" aria-hidden="true"><span>Estado</span><span>Producto</span><span class="c-pv">Pago y vendedor</span>${admin() ? '<span class="r">Monto</span>' : ''}<span class="r">Acciones</span></div>
+      ${ls.map(rowHtml).join('')}</div>${pager(pages)}`;
+}
+
+function pager(n){
+  if (n <= 1) return '';
+  const toks = page <= 3 ? [1,2,3,4,'…',n] : page >= n - 2 ? [1,'…',n-3,n-2,n-1,n] : [1,'…',page-1,page,page+1,'…',n];
+  return `<nav class="pager" aria-label="Paginación de ventas"><button type="button" class="pg-b" data-page="${page-1}" ${page === 1 ? 'disabled' : ''} aria-label="Página anterior">${ic('chevron-left',17,2.4)}</button>
+    ${toks.map(t => t === '…' ? '<span class="pg-dots" aria-hidden="true">…</span>' : `<button type="button" class="pg-b" data-page="${t}" ${t === page ? 'aria-current="page"' : ''} aria-label="Página ${t}">${t}</button>`).join('')}
+    <button type="button" class="pg-b" data-page="${page+1}" ${page === n ? 'disabled' : ''} aria-label="Página siguiente">${ic('chevron-right',17,2.4)}</button></nav>`;
+}
+
+/* Informe: mismo contenido que la hoja del celular (openInforme), en filas planas */
+function detail(){
+  const s = sel();
+  if (dataMode === 'loading') return `<div class="dt-scroll"><span class="sk" style="width:45%;height:12px"></span><span class="sk" style="width:60%;height:36px;margin-top:18px"></span><span class="sk" style="width:100%;height:90px;margin-top:22px"></span><span class="sk" style="width:100%;height:90px;margin-top:12px"></span></div>`;
+  if (!s) return `<div class="dt-empty">${ic('receipt-text',26)}<span>${dataMode === 'error' ? 'El informe aparece cuando carguen las ventas.' : 'Elige una venta para ver su informe.'}</span></div>`;
+  const pairs = s.pairs || 1, [int, dec] = s.total.toFixed(2).split('.');
+  const recibido = s.pay === 'efectivo' ? Math.ceil(s.total / 50) * 50 : s.total;
+  const events = [['Venta registrada', 'Hoy ' + s.t, '']].concat(
+    s.st === 'aprobado' ? [['Venta aprobada', 'Hoy 11:02', 'done']] :
+    s.st === 'rechazado' ? [['Venta rechazada', 'Hoy 09:40', 'rejected']] :
+    s.st === 'devolucion' ? [['Venta aprobada', 'Hoy 09:35', 'done'], ['Devolución registrada', 'Hoy 12:10', '']] :
+    s.st === 'devolucion_reingresada' ? [['Venta aprobada', 'Hoy 09:35', 'done'], ['Devolución registrada', 'Hoy 12:10', ''], ['Devolución aceptada', 'Hoy 12:30', 'done']] : []);
+  const items = [{...s, price: s.extra ? s.total - s.extra.reduce((a, x) => a + x.price, 0) : s.total}, ...(s.extra || [])];
+  const loc = d => d.left === d.right ? `<i>I·D</i> ${d.left}` : `<i>I</i> ${d.left} · <i>D</i> ${d.right}`;
+  return `<div class="dt-scroll"><div class="dt-in">
+    <div class="dt-top" data-st="${s.st}"><span class="est__l">${estIcon(s)}${ST[s.st]}</span><span class="when">13/11/2026 · ${s.t}</span><button type="button" class="dt-close" id="dtClose" aria-label="Cerrar informe">${ic('x',18)}</button></div>
+    <div class="dt-hero"><small>${admin() ? `Venta #${s.id}` : 'Mi venta'}</small>
+      ${admin() ? `<h3><span class="cur">S/</span>${num.format(+int)}<span class="dec">.${dec}</span><span class="badge">${plural(pairs,'par','pares')}</span></h3>` : `<h3>Venta #${s.id}<span class="badge">${plural(pairs,'par','pares')}</span></h3>`}
+      <p>Registrada por ${s.seller} · ${PAY[s.pay]}</p></div>
+    <section class="dt-sec"><h4>Resumen</h4><dl class="dl">
+      ${admin() ? `<div><dt>Subtotal</dt><dd>${money.format(s.total)}</dd></div><div><dt>Descuento</dt><dd>${money.format(0)}</dd></div>` : ''}
+      <div><dt>Pares</dt><dd>${num.format(pairs)}</dd></div><div><dt>Estado</dt><dd>${ST[s.st]}</dd></div>
+      ${admin() ? `<div class="gain"><dt>Ganancia estimada</dt><dd>${money.format(s.total * .3)}</dd></div>` : ''}</dl></section>
+    <section class="dt-sec"><h4>Pares <span>${plural(items.length,'par','pares')}</span></h4>${items.map(d => `<div class="pr">
+      <span class="${swc(d)}" style="background:${d.sw}">${ic('footprints',16)}</span><b title="${d.p}">${d.p} · T ${d.size}</b>${admin() ? `<span class="p">${money.format(d.price)}</span>` : `<span class="tag ${s.st === 'pendiente' ? 'warn' : ''}">${s.st === 'pendiente' ? 'Pendiente' : 'Vendido'}</span>`}
+      <span class="m" title="Izquierdo: ${d.left} · Derecho: ${d.right}">${d.code} · ${d.color} · ${loc(d)}</span></div>`).join('')}</section>
+    ${admin() ? `<section class="dt-sec"><h4>Pago</h4><div class="payr">${lg(s.pay)}<div>${PAY[s.pay]}<small>Recibido ${money.format(recibido)}${recibido > s.total ? ' · Vuelto ' + money.format(recibido - s.total) : ''}</small></div><strong>${money.format(s.total)}</strong></div></section>` : ''}
+    <section class="dt-sec"><h4>Historial</h4><div class="hist">${events.map(([a, t, c]) => `<div class="ev ${c}"><strong>${a}</strong><span>${t}</span></div>`).join('')}</div></section>
+  </div></div>
+  <div class="dt-foot">${actions(s, true)}</div>`;
+}
+
+function render(keepDetail){
+  $('tools').innerHTML = tools();
+  $('master').innerHTML = master();
+  if (!keepDetail) $('detail').innerHTML = detail();
+  draw();
+}
+function select(id, open){
+  selId = id;
+  document.querySelectorAll('.row').forEach(r => { const on = +r.dataset.id === id; r.setAttribute('aria-current', on); r.tabIndex = on ? 0 : -1; });
+  $('detail').innerHTML = detail(); draw();
+  if (open) $('pg').classList.add('dt-open');
+}
+const closeDetail = () => $('pg').classList.remove('dt-open');
+function ensureSel(){ const ls = list(); if (!ls.some(s => s.id === selId)) selId = ls[0] ? ls[0].id : null; }
+let tt;
+function say(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
+
+/* Ventanas flotantes de período y vendedor (debajo de su botón) */
+function openPop(id, btnId, html){
+  closePops();
+  const p = $(id), b = $(btnId).getBoundingClientRect();
+  p.innerHTML = html; p.style.left = Math.min(b.left, innerWidth - p.offsetWidth - 12) + 'px'; p.style.top = (b.bottom + 8) + 'px';
+  p.classList.add('on'); $(btnId).setAttribute('aria-expanded', 'true');
+  setTimeout(() => p.querySelector('[aria-checked="true"], button')?.focus(), 30);
+}
+function closePops(){
+  ['popPeriod','popSeller'].forEach(id => $(id).classList.remove('on'));
+  document.querySelectorAll('.fbtn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+const sellers = () => [...new Set((dataMode === 'big' ? SALES_BIG : SALES_OK).map(s => s.seller))];
+
+/* Confirmaciones (quickActionCopy); la devolución lleva su formulario */
+let dlgFrom = null;
+const COPY = {
+  approve: s => ['Aprobar venta', `Vas a aprobar la venta #${s.id} por ${money.format(s.total)}.`, 'Aprobar', 'btn--gold', 'aprobado'],
+  reject: s => ['Rechazar venta', `Vas a rechazar la venta #${s.id}. Revisa que el pago no deba confirmarse antes.`, 'Rechazar', 'btn--solid-danger', 'rechazado'],
+  reenter: s => ['Aceptar devolución', `La venta #${s.id} quedará aceptada y volverá a stock disponible.`, 'Aceptar', 'btn--gold', 'devolucion_reingresada'],
+  return: s => ['Devolución', `<p>Registra la devolución de la venta #${s.id}.</p>
+    <h3>Alcance</h3><label class="opt"><input type="radio" name="dv" checked><span><b>Venta completa</b><span>Todos los pares de la #${s.id}</span></span></label>
+    <label class="opt"><input type="radio" name="dv"><span><b>Selección parcial</b><span>Elige qué productos se devuelven</span></span></label>
+    <div class="fld"><label for="dvMot">Motivo</label><input id="dvMot" placeholder="Indica el motivo de la devolución…"></div>
+    <div class="fld"><label for="dvObs">Observación</label><textarea id="dvObs" rows="2" placeholder="Opcional…"></textarea></div>`, 'Confirmar devolución', 'btn--gold', 'devolucion']
+};
+function openDlg(a, id, from){
+  const s = sales.find(x => x.id === id), [title, text, ok, cls, next] = COPY[a](s);
+  $('dlg').innerHTML = `<h2 id="dlgT">${title}</h2>${a === 'return' ? text : `<p>${text}</p>`}
+    <div class="dlg__acts"><button type="button" class="btn btn--ghost" id="dlgNo">Revisar</button><button type="button" class="btn ${cls}" id="dlgOk">${ok}</button></div>`;
+  dlgFrom = from; $('dlgScrim').classList.add('on'); $('dlgScrim').setAttribute('aria-hidden', 'false');
+  $('dlgNo').onclick = closeDlg;
+  $('dlgOk').onclick = () => { s.st = next; closeDlg(); ensureSel(); render(); say(a === 'return' ? 'Devolución registrada' : `${title}: listo`); };
+  setTimeout(() => (a === 'return' ? $('dvMot') : $('dlgNo')).focus(), 40);
+}
+function closeDlg(){ $('dlgScrim').classList.remove('on'); $('dlgScrim').setAttribute('aria-hidden', 'true'); dlgFrom && dlgFrom.isConnected && dlgFrom.focus(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-id]');
+  if (!e.target.closest('.pop') && !(t && (t.id === 'periodBtn' || t.id === 'sellerBtn'))) closePops();
+  if (!t) return;
+  /* Dentro de las ventanas flotantes */
+  if (t.closest('#popPeriod')){
+    const r = KPeriod.handle(t, pdraft);
+    if (r === 'render'){ $('popPeriod').innerHTML = KPeriod.html(pdraft); }
+    if (r === 'apply'){ period = KPeriod.result(pdraft); closePops(); page = 1; render(true); say(KPeriod.detail(period)); $('periodBtn').focus(); }
+    return;
+  }
+  if (t.dataset.seller !== undefined){ seller = t.dataset.seller; closePops(); page = 1; ensureSel(); render(); $('sellerBtn')?.focus(); return; }
+  if (t.dataset.act){
+    e.stopPropagation();
+    const id = +t.dataset.id;
+    if (t.dataset.act === 'exchange'){ const s = sales.find(x => x.id === id); host({go:'cambio', codigo:s ? s.code : ''}); return; }
+    openDlg(t.dataset.act, id, t); return;
+  }
+  if (t.id === 'periodBtn'){ if ($('popPeriod').classList.contains('on')) return closePops(); pdraft = KPeriod.draft(period); openPop('popPeriod', 'periodBtn', KPeriod.html(pdraft)); return; }
+  if (t.id === 'sellerBtn'){ if ($('popSeller').classList.contains('on')) return closePops(); openPop('popSeller', 'sellerBtn', KPeriod.sellerMenu(sellers(), seller)); return; }
+  if (t.dataset.go === 'venta'){ host({go:'venta'}); return; }
+  if (t.dataset.go === 'cambio'){ host({go:'cambio'}); return; }
+  if (t.dataset.stF !== undefined){ status = t.dataset.stF; page = 1; ensureSel(); render(); return; }
+  if (t.id === 'eye'){ showMoney = !showMoney; render(true); $('eye').focus(); return; }
+  if (t.dataset.page){ page = +t.dataset.page; render(true); return; }
+  if (t.id === 'retry'){ dataMode = 'loading'; render(); setTimeout(() => { dataMode = 'ok'; sales = SALES_OK.map(s => ({...s})); ensureSel(); render(); }, 900); return; }
+  if (t.id === 'dtClose'){ closeDetail(); return; }
+  if (t.classList.contains('row')){ select(+t.dataset.id, true); return; }
+});
+$('dtScrim').addEventListener('click', closeDetail);
+$('dlgScrim').addEventListener('click', e => { if (e.target === $('dlgScrim')) closeDlg(); });
+addEventListener('resize', closePops);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    if ($('dlgScrim').classList.contains('on')) closeDlg();
+    else if (document.querySelector('.pop.on')){ const b = $('popPeriod').classList.contains('on') ? 'periodBtn' : 'sellerBtn'; closePops(); $(b)?.focus(); }
+    else closeDetail();
+    return;
+  }
+  /* ↑ ↓ recorren la lista; Enter abre el informe */
+  const r = e.target.closest && e.target.closest('.row');
+  if (r && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    e.preventDefault();
+    const rows = [...document.querySelectorAll('.row')], i = rows.indexOf(r) + (e.key === 'ArrowDown' ? 1 : -1);
+    if (rows[i]){ select(+rows[i].dataset.id); rows[i].focus(); rows[i].scrollIntoView({block:'nearest'}); }
+  }
+  if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r){ e.preventDefault(); select(+r.dataset.id, true); }
+});
+
+ensureSel(); render();
+host({page:'ventas'});
+</script>
+</body>
+</html>

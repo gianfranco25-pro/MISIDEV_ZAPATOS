@@ -1,0 +1,11 @@
+/* Orden exacto de cascada preservado para cero regresiones visuales */
+@import './base.css';
+@import './layout.css';
+@import './sections/hero.css';
+@import './sections/campaign.css';
+@import './sections/operations.css';
+@import './sections/plans-cloud.css';
+@import './sections/online-faq.css';
+@import './sections/quote-simulator.css';
+@import './sections/dialog-footer.css';
+@import './sections/system-preview.css';

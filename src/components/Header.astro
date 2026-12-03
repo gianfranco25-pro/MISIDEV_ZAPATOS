@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import logoMisidev from '@assets/logo-misidev.png';
+import { NAV_ITEMS, SITE_META } from '@data/content';
+---
+
+<header class="site-header" id="site-header">
+  <div class="shell nav-bar">
+    <a class="wordmark" href="#inicio" aria-label="MISIDEV, ir al inicio">
+      <Image src={logoMisidev} alt="" width={36} height={36} format="webp" quality={90} loading="eager" />
+      <span>{SITE_META.brand}</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Navegación principal">
+      {NAV_ITEMS.map((item) => (
+        <a href={item.href} data-promo-only={item.promoOnly ? '' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta-desktop" href="#cotizador">Cotizar sistema</a>
+
+      <button
+        class="icon-btn mobile-menu-btn"
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 8h16M4 16h16"></path>
+        </svg>
+        <span>Menú</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <div class="mobile-drawer" id="mobile-nav-drawer" hidden>
+    <nav class="shell mobile-drawer-list" aria-label="Menú móvil">
+      {NAV_ITEMS.map((item) => (
+        <a class="mobile-nav-link" href={item.href} data-promo-only={item.promoOnly ? '' : undefined}>
+          {item.mobileLabel ?? item.label}
+        </a>
+      ))}
+      <a class="btn btn-primary" href="#cotizador">Simular cotización</a>
+    </nav>
+  </div>
+</header>

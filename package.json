@@ -1,0 +1,29 @@
+{
+  "name": "misidev-landing",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing comercial de MISIDEV: sistema de ventas, inventario QR y tiendas online para zapaterías.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.5",
+    "@fontsource-variable/geist": "^5.2.5",
+    "astro": "^5.7.0",
+    "cl2sistema-front": "file:..",
+    "lucide": "^0.460.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}

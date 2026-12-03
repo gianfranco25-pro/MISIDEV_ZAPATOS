@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import logoMisidev from '@assets/logo-misidev.png';
+import { FOOTER_LINKS, SITE_META } from '@data/content';
+---
+
+<footer class="site-footer on-brand">
+  <div class="shell footer-inner">
+    <a class="wordmark" href="#inicio" aria-label="MISIDEV, volver arriba">
+      <Image src={logoMisidev} alt="" width={36} height={36} format="webp" quality={90} loading="lazy" />
+      <span>{SITE_META.brand}</span>
+    </a>
+    <nav class="footer-links" aria-label="Enlaces del pie de página">
+      {FOOTER_LINKS.map((item) => (
+        <a href={item.href} data-promo-only={item.promoOnly ? '' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+  </div>
+</footer>
+
+<dialog class="info-panel" id="info-panel" aria-labelledby="panel-title">
+  <div class="sheet-handle-bar" id="sheet-drag-handle" aria-hidden="true">
+    <span class="sheet-handle"></span>
+  </div>
+  <header class="panel-head">
+    <div class="panel-titles">
+      <h2 id="panel-title"></h2>
+      <p class="panel-sub" id="panel-sub" hidden></p>
+    </div>
+    <button class="btn btn-outline panel-close" type="button" id="panel-close" aria-label="Cerrar panel">Cerrar</button>
+  </header>
+  <div class="panel-body" id="panel-body" tabindex="0"></div>
+</dialog>

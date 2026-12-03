@@ -1,0 +1,53 @@
+---
+import { CLOUD_TIERS } from '@data/pricing';
+import { formatMoney } from '@domain/quote';
+import QuoteSimulator from './QuoteSimulator.astro';
+---
+
+<section class="cloud layer" id="nube" aria-labelledby="cloud-title">
+  <div class="shell cloud-grid">
+    <div class="cloud-head" data-reveal>
+      <h2 id="cloud-title">6 meses incluidos. Luego un pago anual por tu stock.</h2>
+      <p class="lead">Sin cobros por vendedor ni por ventas: renuevas una sola vez al año por todo el negocio.</p>
+    </div>
+
+    <div class="cloud-timeline">
+      <div class="timeline-bar" aria-hidden="true"><span></span><span></span></div>
+      <div class="timeline-phases">
+        <div>
+          <h3>Meses 1 al 6</h3>
+          <p>Incluidos sin costo (8 meses en Navidad).</p>
+        </div>
+        <div>
+          <h3>Renovación anual</h3>
+          <p>Cubre 12 meses completos de alojamiento y respaldos.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cloud-tiers">
+      <p class="scale-legend">Tarifa anual de la Nube según stock total (desde el mes&nbsp;7)</p>
+      <ol class="scale" aria-label="Tarifas anuales del Servicio en la Nube">
+        {CLOUD_TIERS.map((tier) => (
+          <li data-tier-id={tier.id}>
+            <button class="tier-btn" type="button" data-scale-preset={tier.preset} aria-pressed="false">
+              <span class="col" aria-hidden="true">
+                {Array.from({ length: tier.bars }).map(() => <i></i>)}
+              </span>
+              {tier.annual === null ? (
+                <span class="tier-fee tier-fee-custom">Según volumen</span>
+              ) : (
+                <span class="tier-fee">{formatMoney(tier.annual)}</span>
+              )}
+              <span class="tier-range">{tier.rangeLabel}</span>
+              <span class="tier-tag" hidden>Tu tramo</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p class="cloud-footnote">Se suma el stock de todas tus tiendas y depósitos. Cada par de calzado o accesorio cuenta como una unidad. Haz clic en cualquier barra para simular ese tramo.</p>
+    </div>
+
+    <QuoteSimulator />
+  </div>
+</section>

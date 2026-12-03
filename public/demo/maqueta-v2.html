@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151412">
+<title>Maqueta v2 · Inicio KABUTT</title>
+<link href="vendor/geist.css" rel="stylesheet">
+<script src="vendor/lucide.min.js" defer></script>
+<!--
+  Lectura de diseño: inicio de KABUTT para laptop y tablet, con la estructura de la
+  referencia del usuario (panel lateral plegable, barra superior flotante con buscador
+  y botón principal, título grande, panel grande + tarjeta con medidor, franja inferior).
+  Tema oscuro cálido porque así es la referencia elegida; el lima de la referencia se
+  cambia por el dorado de KABUTT. Dial: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+  Razones:
+  - Paneles sólidos oscuros con borde fino: separan sin sombras ni vidrio en todo (solo la barra superior es translúcida).
+  - Dorado solo en: logo, ítem activo, botón principal, la serie del gráfico y el arco del medidor.
+  - Gráfico de una sola serie (ventas por día): sin leyenda, con tooltip al pasar el mouse.
+  - Medidor de margen = ganancia_total / total_vendido (datos que ya calcula Reportes). Solo admin ve dinero.
+  - Franja inferior = accesos rápidos con los colores fijos por acción del móvil.
+  - Tablet: el menú se pliega a solo iconos; en vertical, el medidor baja debajo del gráfico.
+-->
+<style>
+:root{
+  --bg:#121110;
+  --panel:#1c1b18;
+  --panel-2:#24221e;
+  --line:rgba(255,255,255,.08);
+  --text:#f4f1ea;
+  --text-2:#c9c3b6;           /* 10:1 sobre --panel */
+  --muted:#a29b8d;            /* 6.3:1 sobre --panel */
+  --gold:#d9b46c;             /* 8.9:1 sobre --panel */
+  --gold-text:#d9b46c;
+  --series:#d9b46c;           /* línea y arco: 3:1 o más sobre el panel */
+  --track:rgba(255,255,255,.08);
+  --grid:rgba(255,255,255,.06);
+  --xh:rgba(255,255,255,.22);
+  --top:rgba(28,27,24,.78);
+  --tipbg:#2b2925;
+  --frame:#2b2925;
+  --glow1:#2a2721;--glow2:#1d1b16;
+  --tip-bg:#2e2c27;--tip-fg:#f4f1ea;--tip-line:rgba(255,255,255,.1);
+  --dlg:#1f1e1b;--danger:#d9411e;--danger-hover:#c23a1a;
+  --gold-ink:#1d1607;         /* texto sobre botón dorado: 9.6:1 */
+  --gold-soft:rgba(217,180,108,.14);
+  --ok:#7fd1a1;
+  --font:'Geist Variable',Geist,-apple-system,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --r:22px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:dark}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--text);background:#0a0a09;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none;cursor:pointer}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Controles de la maqueta ---------- */
+.demo{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 16px;background:#000;color:#f2f2f7;font-size:13px;font-weight:500}
+.demo__g{display:flex;gap:4px;align-items:center}
+.demo__l{color:#aeaeb2;margin-right:4px}
+.demo button{border:1px solid #3a3a3c;padding:6px 10px;border-radius:8px;font-weight:600}
+.demo button[aria-pressed="true"]{background:#f2f2f7;color:#1c1c1e;border-color:#f2f2f7}
+.demo__n{color:#aeaeb2}
+.stage{display:flex;justify-content:center;padding:24px 12px 48px}
+.stage[data-view="laptop"] .app{width:1366px;height:800px}
+.stage[data-view="tablet"] .app{width:1024px;height:768px}
+.stage[data-view="tabletv"] .app{width:820px;height:1180px}
+.phone{display:none;width:413px;height:832px;border:0;background:transparent}
+.stage[data-view="movil"] .app{display:none}
+.stage[data-view="movil"] .phone{display:block}
+.app{max-width:100%;border-radius:18px;border:1px solid var(--frame);color:var(--text);overflow:hidden;position:relative;container-type:inline-size;
+  background:radial-gradient(80% 60% at 70% 0%, var(--glow1) 0%, transparent 70%),radial-gradient(60% 50% at 0% 100%, var(--glow2) 0%, transparent 70%),var(--bg)}
+/* Tema claro: mismos componentes, otros valores. El dorado se oscurece para que se lea sobre blanco. */
+.app[data-theme="light"]{
+  --bg:#eef0f3;--panel:#ffffff;--panel-2:#f4f4f6;--line:rgba(17,17,17,.08);
+  --text:#111111;--text-2:#3c3c43;--muted:#66666d;
+  --gold-soft:rgba(166,120,45,.12);--gold-text:#8a5f1d;--series:#a6782d;--ok:#17663f;
+  --track:rgba(17,17,17,.07);--grid:rgba(17,17,17,.07);--xh:rgba(17,17,17,.25);
+  --top:rgba(255,255,255,.8);--tipbg:#ffffff;--tip-bg:#111111;--tip-fg:#ffffff;--tip-line:transparent;--dlg:#ffffff;--frame:#c9c9cf;--glow1:#ffffff;--glow2:#e6e8ec}
+.app[data-theme="light"] .tip{box-shadow:0 8px 24px rgba(17,17,17,.12)}
+.app[data-theme="light"] .acc--main{border-color:rgba(166,120,45,.5)}
+
+/* ---------- Estructura ---------- */
+.shell{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;height:100%;padding:14px}
+
+/* Menú lateral */
+.side{width:236px;display:flex;flex-direction:column;gap:4px;padding:14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:width 220ms var(--ease-out);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 2px 14px}
+.brand__mark{width:44px;height:44px;flex:none;border-radius:13px;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center}
+.brand__mark svg{width:30px;height:auto}
+.brand__t{flex:1;min-width:0;white-space:nowrap}
+.brand__t b{display:block;font-size:16px;font-weight:700;letter-spacing:.08em}
+.brand__t span{display:block;font-size:12px;color:var(--muted)}
+.fold{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--text-2);background:var(--panel-2)}
+.fold:hover{color:var(--text)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:13px;font-size:14px;font-weight:500;color:var(--text-2);white-space:nowrap;transition:background-color 120ms var(--ease-out),color 120ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .item:not(.is-on):hover{background:var(--panel-2);color:var(--text)}
+  .item:not(.is-on):hover svg{transform:translateX(1px)}
+}
+.item svg{transition:transform 160ms var(--ease-out)}
+.item.is-on{box-shadow:0 6px 18px -8px rgba(217,180,108,.6)}
+.item.is-on{background:var(--gold);color:var(--gold-ink);font-weight:600}
+.item:active{transform:scale(.97)}
+.app.is-folded .item{width:52px;margin:0 auto}
+.side__sep{height:1px;background:var(--line);margin:8px 4px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 4px 2px;border-top:1px solid var(--line);white-space:nowrap}
+.me__av{width:40px;height:40px;flex:none;border-radius:999px;background:var(--gold-soft);color:var(--gold-text);display:grid;place-items:center;font-size:14px;font-weight:600}
+.me b{display:block;font-size:13px;font-weight:600}
+.me div span{display:block;font-size:12px;color:var(--muted)}
+
+/* Menú plegado */
+.app.is-folded .side{width:76px}
+.app.is-folded .brand{flex-direction:column}
+.app.is-folded .brand__t,.app.is-folded .item span,.app.is-folded .me div{display:none}
+.app.is-folded .item{justify-content:center;padding:0}
+.app.is-folded .me{justify-content:center}
+
+/* Columna principal */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.main::-webkit-scrollbar{display:none}
+
+/* Barra superior: el único panel translúcido */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 10px 10px 20px;background:var(--top);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--line);border-radius:var(--r)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+.crumb b{color:var(--text);font-weight:600}
+.search{margin-left:auto;display:flex;align-items:center;gap:10px;width:min(360px,40%);height:42px;padding:0 8px 0 14px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;color:var(--text)}
+.search input::placeholder{color:var(--muted)}
+.search:focus-within{border-color:rgba(217,180,108,.5)}
+.kbd{font-size:11px;font-weight:600;padding:3px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--text-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:13px;font-size:14px;font-weight:600;white-space:nowrap;transition:transform 120ms var(--ease-out),background-color 120ms var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn--gold{background:var(--gold);color:var(--gold-ink)}
+.btn--gold:hover{background:#e3c182}
+.btn--ghost{background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+.btn--ghost:hover{background:#2c2a25}
+.ibtn{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--text-2);background:var(--panel-2);border:1px solid var(--line)}
+.ibtn:hover{color:var(--text)}
+
+/* Título */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 6px 0}
+.head__meta{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.head h1{margin:0;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
+.head p{margin:8px 0 0;font-size:15px;color:var(--text-2);max-width:56ch}
+.head__actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Fila principal */
+.row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.panel h2{margin:0;font-size:15px;font-weight:600}
+.panel__sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.chip i{width:7px;height:7px;border-radius:999px;background:var(--ok)}
+.chart-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+
+/* Gráfico */
+.chart{position:relative;height:260px}
+.chart svg{width:100%;height:100%;overflow:visible}
+.chart .grid line{stroke:var(--grid)}
+.chart .axis text{fill:var(--muted);font-size:12px}
+.chart .area{fill:url(#fade)}
+.chart .line{fill:none;stroke:var(--series);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot{fill:var(--series);stroke:var(--panel);stroke-width:2}
+.chart .xh{stroke:var(--xh);stroke-dasharray:3 4}
+.tip{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 12px));padding:8px 10px;border-radius:10px;background:var(--tipbg);border:1px solid var(--line);font-size:12px;color:var(--text-2);white-space:nowrap;opacity:0;transition:opacity 120ms}
+.tip b{display:block;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+
+/* Medidor */
+.gauge{position:relative;display:grid;place-items:center;margin:12px 0 6px}
+.gauge svg{width:240px;height:140px}
+.gauge__v{position:absolute;bottom:4px;text-align:center}
+.gauge__v b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gauge__v span{font-size:12px;color:var(--muted)}
+.tag{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(127,209,161,.12);color:var(--ok);font-size:12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:14px;margin-top:8px;border-top:1px solid var(--line)}
+.stats span{display:block;font-size:12px;color:var(--muted)}
+.stats>div{min-width:0}
+.stats b{display:block;margin-top:2px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.gauge__v b{overflow:hidden;white-space:nowrap}
+
+/* Estados (antislop R-27): cargando, sin ventas, error. Cargando = esqueleto quieto, sin parpadeo infinito. */
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:260px;text-align:center;color:var(--muted);font-size:14px;padding:0 24px}
+.state b{color:var(--text);font-size:16px;font-weight:600}
+.state .btn{margin-top:8px}
+.sk{display:block;border-radius:8px;background:var(--panel-2)}
+.skel{position:relative;height:260px;display:flex;align-items:flex-end;gap:14px;padding:14px 10px 28px 54px}
+.skel .sk{flex:1;border-radius:8px 8px 4px 4px}
+.skel-gauge{display:grid;justify-items:center;gap:14px;padding:22px 0 8px}
+/* Vista de tabla del gráfico (dataviz: siempre hay una alternativa al color/forma) */
+.chip--btn{cursor:pointer;font-weight:600;color:var(--text)}
+.chip--btn[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);color:var(--text-2)}
+.tbl td:last-child,.tbl th:last-child{text-align:right}
+.tbl tr.is-today td{color:var(--text);font-weight:600}
+.big{margin:28px 0 8px;text-align:center}
+.big b{display:block;font-size:56px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.big span{font-size:13px;color:var(--muted)}
+
+/* Franja de accesos */
+.strip{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip__l{flex:none;padding:0 8px 0 6px;font-size:13px;font-weight:600;color:var(--text-2)}
+.acc{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:96px;height:88px;border-radius:16px;background:var(--panel-2);border:1px solid transparent;font-size:12.5px;font-weight:500;color:var(--text-2);transition:transform 120ms var(--ease-out),border-color 120ms var(--ease-out)}
+.acc svg{color:var(--c)}
+.acc:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--text)}
+.acc:active{transform:scale(.96)}
+.acc--main{background:var(--gold-soft);border-color:rgba(217,180,108,.55);color:var(--text)}
+
+/* Nombre del módulo al pasar o enfocar un icono con el menú plegado */
+/* Etiqueta del menú plegado (skill emil-design-eng): crece desde el icono (origen a la izquierda), opacidad + escala .97, 125ms ease-out. La primera espera 400ms; las siguientes, sin espera ni animación. */
+.navtip{position:absolute;z-index:20;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:10px;
+  background:var(--tip-bg);color:var(--tip-fg);border:1px solid var(--tip-line);box-shadow:0 10px 24px -8px rgba(0,0,0,.45);
+  font-size:13px;font-weight:500;letter-spacing:-.005em;white-space:nowrap;pointer-events:none;opacity:0;
+  transform-origin:left center;transform:translate(-4px,-50%) scale(.96);transition:opacity 140ms var(--ease-out),transform 140ms var(--ease-out)}
+.navtip.is-on{opacity:1;transform:translate(0,-50%) scale(1)}
+.navtip[data-instant]{transition-duration:0ms}
+@media (prefers-reduced-motion:reduce){.navtip{transform:translateY(-50%);transition:opacity 125ms ease}}
+
+
+/* Diálogo de confirmación (cerrar sesión). Modal centrado: aparece con opacidad + escala .96 desde el centro,
+   200ms ease-out; sale más rápido (150ms). Fondo oscurecido para enfocar. */
+.dlg-scrim{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity 150ms var(--ease-out)}
+.app[data-theme="light"] .dlg-scrim{background:rgba(17,17,17,.35)}
+.dlg-scrim.is-on{opacity:1;pointer-events:auto;transition-duration:200ms}
+.dlg{width:min(520px,100%);padding:32px 32px 28px;border-radius:24px;background:var(--dlg);border:1px solid var(--line);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.6);transform:scale(.96);transition:transform 150ms var(--ease-out)}
+.dlg-scrim.is-on .dlg{transform:scale(1);transition-duration:200ms}
+.dlg h2{margin:0;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.dlg p{margin:14px 0 0;font-size:16px;line-height:1.55;color:var(--muted)}
+.dlg__actions{display:flex;justify-content:flex-end;gap:12px;margin-top:28px}
+.dlg__btn{height:52px;min-width:150px;padding:0 22px;border-radius:13px;font-size:16px;font-weight:600;transition:transform 120ms var(--ease-out),background-color 120ms var(--ease-out)}
+.dlg__btn:active{transform:scale(.97)}
+.dlg__btn--ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.dlg__btn--ghost:hover{background:var(--panel-2)}
+.dlg__btn--danger{background:var(--danger);color:#fff}
+.dlg__btn--danger:hover{background:var(--danger-hover)}
+@media (prefers-reduced-motion:reduce){.dlg,.dlg-scrim.is-on .dlg{transform:none}}
+
+/* Aviso (solo maqueta) */
+.toast{position:absolute;left:50%;bottom:24px;z-index:30;padding:10px 16px;border-radius:14px;background:#f4f1ea;color:#151412;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translate(-50%,10px);opacity:0;transition:transform 220ms var(--ease-out),opacity 180ms var(--ease-out);pointer-events:none}
+.toast.is-on{transform:translate(-50%,0);opacity:1}
+.toast code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#8a5f1d}
+
+/* Otras pantallas (Nueva venta, Escanear) dentro del mismo marco: la columna principal muestra su maqueta */
+.frame{display:none;flex:1;min-height:0;width:100%;border:0;background:transparent}
+.main.is-sub{overflow:hidden}
+.main.is-sub > :not(.top):not(.frame){display:none}
+.main.is-sub .frame{display:block}
+.ibtn[aria-pressed="true"]{background:var(--gold-soft);color:var(--gold-text);border-color:transparent}
+
+/* ---------- Tablet ---------- */
+@container (max-width:1100px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats>div:last-child{grid-column:1 / -1}
+  .row{grid-template-columns:minmax(0,1fr) 300px}
+  .search{width:min(280px,38%)}
+  .acc{width:84px}
+  .head h1{font-size:30px}
+}
+@container (max-width:900px){
+  .row{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:flex-start}
+  .head__actions{justify-content:flex-start}
+  .crumb{display:none}
+  .search{margin-left:0;flex:1;width:auto}
+  .gauge-panel{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;align-items:center}
+  .gauge-panel .gp-h{grid-column:1 / -1}
+  .gauge-panel .stats{grid-column:2;border-top:0;margin:0;padding:0;grid-template-columns:1fr}
+  .gauge-panel .big{grid-column:1 / -1}
+}
+@media (prefers-reduced-motion:reduce){
+  .side,.btn,.acc,.toast,.item{transition:none}
+  .btn:active,.acc:active,.item:active{transform:none}
+}
+</style>
+<script src="vitrina.js?v=misidev-redesign-20"></script>
+</head>
+<body>
+
+<header class="demo" role="toolbar" aria-label="Controles de la maqueta">
+  <div class="demo__g" id="gRole">
+    <span class="demo__l">Rol</span>
+    <button type="button" data-v="admin" aria-pressed="true">Admin</button>
+    <button type="button" data-v="colaborador" aria-pressed="false">Colaborador</button>
+  </div>
+  <div class="demo__g" id="gFold">
+    <span class="demo__l">Menú</span>
+    <button type="button" data-v="open" aria-pressed="true">Abierto</button>
+    <button type="button" data-v="fold" aria-pressed="false">Plegado</button>
+  </div>
+  <div class="demo__g" id="gTheme">
+    <span class="demo__l">Tema</span>
+    <button type="button" data-v="dark" aria-pressed="true">Oscuro</button>
+    <button type="button" data-v="light" aria-pressed="false">Claro</button>
+  </div>
+  <div class="demo__g" id="gData">
+    <span class="demo__l">Datos</span>
+    <button type="button" data-v="ok" aria-pressed="true">Normal</button>
+    <button type="button" data-v="big" aria-pressed="false">Montos grandes</button>
+    <button type="button" data-v="loading" aria-pressed="false">Cargando</button>
+    <button type="button" data-v="empty" aria-pressed="false">Sin ventas</button>
+    <button type="button" data-v="error" aria-pressed="false">Error</button>
+  </div>
+  <div class="demo__g" id="gView">
+    <span class="demo__l">Pantalla</span>
+    <button type="button" data-v="movil" aria-pressed="false">Celular</button>
+    <button type="button" data-v="laptop" aria-pressed="true">Laptop</button>
+    <button type="button" data-v="tablet" aria-pressed="false">Tablet</button>
+    <button type="button" data-v="tabletv" aria-pressed="false">Tablet vertical</button>
+  </div>
+  <span class="demo__n">Cifras de ejemplo</span>
+</header>
+
+<div class="stage" id="stage" data-view="laptop">
+  <iframe class="phone" id="phone" title="Maqueta del inicio en celular"></iframe>
+  <div class="app" id="app">
+    <div class="shell">
+      <aside class="side" aria-label="Menú">
+        <div class="brand">
+          <span class="brand__mark"><svg viewBox="30 -2 132 130" aria-hidden="true"><g fill="currentColor"><path d="M83.2213 0.537941C83.0062 0.836783 82.8388 1.13562 82.8388 1.19539C82.8388 1.26712 82.791 1.31493 82.7193 1.31493C82.6595 1.31493 82.5997 1.36274 82.5997 1.42251C82.5997 1.51814 81.5837 3.08407 81.3087 3.40682C81.249 3.47855 81.1773 3.58613 81.1533 3.6459C81.1294 3.71762 80.8545 4.14795 80.5318 4.6261C80.221 5.09229 79.9699 5.53458 79.9699 5.61825C79.9699 5.78561 80.3166 6.32352 80.6632 6.69409C81.0219 7.06465 81.8825 8.39151 82.1933 9.02505C82.3965 9.45539 82.4204 9.73032 82.3846 11.9537C82.3607 13.3045 82.3129 14.4401 82.2531 14.4998C82.2053 14.5477 81.8945 14.201 81.5598 13.7228C80.8665 12.7187 79.3005 11.1767 78.3801 10.591C76.1806 9.1924 74.1843 8.60667 71.5665 8.60667C68.7096 8.60667 67.1197 9.06091 64.1313 10.7583L63.6532 11.0333L62.8164 10.4954C60.5811 9.04896 58.525 8.3676 56.4212 8.3676C54.6162 8.3676 53.1339 8.82184 51.5202 9.86181C49.6434 11.0572 47.958 13.4121 47.3842 15.6235C47.1212 16.6635 47.1571 17.1296 47.5874 18.1099C47.7309 18.4326 48.4242 20.405 49.0218 22.1741C49.2848 22.963 49.5478 23.7161 49.5956 23.8476C49.6554 23.9791 49.7869 24.3497 49.9064 24.6844C50.014 25.0071 50.1455 25.3896 50.2053 25.5211C50.265 25.6526 50.3248 25.8678 50.3607 25.9993C50.3965 26.1308 50.6475 26.8599 50.9225 27.613C51.1974 28.3661 51.5202 29.2865 51.6397 29.6452C52.0222 30.7688 52.1896 31.1872 52.2733 31.2709C52.3211 31.3187 52.3569 31.4741 52.3569 31.6175C52.3569 31.749 52.4047 31.9164 52.4526 31.9881C52.5123 32.0478 52.6558 32.4304 52.7873 32.8487C53.2056 34.2115 52.5362 34.08 59.1108 34.068C64.6573 34.068 67.4425 34.1636 69.3312 34.4386C75.571 35.3471 79.5755 37.4031 82.8269 41.3837C83.305 41.9694 83.6397 42.2802 83.7473 42.2324C83.831 42.1965 84.0222 42.0053 84.1418 41.802C84.6319 41.0131 85.9109 39.6743 86.9867 38.8136C90.286 36.1719 94.3502 34.6896 99.813 34.1756C101.403 34.0202 108.814 33.9963 112.006 34.1397C113.512 34.1995 113.894 34.1875 114.002 34.0561C114.074 33.9604 114.301 33.3747 114.516 32.7531C114.719 32.1315 114.934 31.5219 114.994 31.4143C115.066 31.2948 115.114 31.1155 115.114 31.0198C115.114 30.9242 115.162 30.7449 115.221 30.6254C115.293 30.5178 115.556 29.7527 115.831 28.9279C116.106 28.1031 116.369 27.3381 116.441 27.2305C116.5 27.111 116.548 26.9197 116.548 26.8002C116.548 26.6806 116.584 26.5372 116.632 26.4894C116.727 26.4057 116.871 26.0112 117.397 24.4453C117.588 23.8476 117.803 23.2738 117.863 23.1663C117.935 23.0467 117.983 22.8674 117.983 22.7718C117.983 22.6762 118.03 22.4969 118.09 22.3773C118.341 21.8753 118.58 21.2537 118.58 21.0983C118.58 20.9907 118.628 20.8233 118.688 20.7038C118.76 20.5962 118.939 20.1061 119.106 19.628C119.274 19.1618 119.549 18.4087 119.716 17.9545C120.075 16.9862 120.086 16.4005 119.788 15.3246C119.298 13.5555 118.377 12.0493 116.99 10.7703C114.911 8.84575 111.874 7.98508 109.197 8.54691C107.475 8.90552 105.551 9.71837 104.308 10.6029C103.638 11.0811 103.865 11.1289 102.024 10.1248C100.124 9.08482 98.2352 8.61863 95.9759 8.60667C92.0073 8.60667 88.9113 10.0292 86.2337 13.0893C85.8392 13.5555 85.3969 14.1054 85.2654 14.3325C85.1339 14.5477 84.9905 14.6791 84.9427 14.6074C84.9068 14.5477 84.859 13.3642 84.847 11.9896L84.8112 9.49125L85.1459 8.83379C85.4208 8.28393 86.1022 7.33958 86.9509 6.32352C87.3932 5.79756 87.2019 5.21183 86.1141 3.6698C85.887 3.35901 85.7077 3.04821 85.7077 2.98845C85.7077 2.91672 85.6599 2.86891 85.5882 2.86891C85.5284 2.86891 85.4686 2.80914 85.4686 2.73742C85.4686 2.6657 85.3371 2.43858 85.1698 2.22341C85.0024 2.00824 84.8709 1.78112 84.8709 1.73331C84.8709 1.68549 84.7394 1.45837 84.5721 1.24321C84.4047 1.02804 84.2733 0.812875 84.2733 0.777014C84.2733 0.645524 83.7832 2.51557e-05 83.6875 2.51557e-05C83.6397 2.51557e-05 83.4245 0.239099 83.2213 0.537941ZM59.0032 10.3878C61.8003 11.2365 64.5377 13.5077 65.8646 16.0658C66.0439 16.4124 66.2471 16.7949 66.3188 16.9145C66.9404 18.074 67.5859 20.3332 67.7174 21.7557C67.9684 24.5887 66.4145 26.8958 63.8205 27.5652C62.8044 27.8282 60.9516 27.7445 59.9714 27.3859C57.1504 26.3818 55.5844 24.1226 55.5844 21.0505C55.5844 20.2137 55.5366 19.9507 55.3812 19.7595C55.1182 19.4606 54.0663 18.8032 53.1817 18.3848C52.4765 18.0381 50.3726 17.4524 49.8467 17.4524C49.2729 17.4404 49.2131 17.3209 49.3685 16.5439C49.4522 16.1494 49.5837 15.6235 49.6673 15.3605C50.528 12.6709 52.9905 10.4356 55.4649 10.1128C56.2897 10.0053 58.274 10.1607 59.0032 10.3878ZM112.484 10.2563C112.651 10.3161 113.022 10.4714 113.321 10.591C114.875 11.2126 116.524 12.8622 117.301 14.5835C117.624 15.3127 117.983 16.5917 117.983 17.034C117.983 17.3448 117.959 17.3568 116.787 17.5719C115.078 17.8947 113.106 18.7314 112.149 19.5562L111.659 19.9746L111.611 21.3134C111.587 22.0426 111.516 22.8435 111.444 23.0706C110.547 26.1547 107.511 28.1509 104.403 27.7206C102.216 27.4218 100.53 26.1069 99.813 24.1345C99.6337 23.6444 99.574 23.1902 99.574 22.1861C99.574 21.4688 99.6218 20.7158 99.6815 20.5125C99.7413 20.3093 99.8848 19.8192 99.9923 19.4248C100.1 19.0303 100.243 18.6119 100.303 18.5043C100.363 18.3848 100.411 18.2294 100.411 18.1577C100.411 18.0859 100.638 17.5958 100.901 17.0579C101.176 16.52 101.463 15.9582 101.534 15.8147C101.606 15.6593 101.702 15.5398 101.761 15.5398C101.809 15.5398 101.845 15.48 101.845 15.4083C101.845 15.2171 102.419 14.4879 103.28 13.5914C104.917 11.8581 107.32 10.4714 109.256 10.1487C109.95 10.0292 112.101 10.1009 112.484 10.2563ZM74.2919 10.7583C75.4036 11.0452 76.3958 11.4875 77.3879 12.133C78.2127 12.659 79.8863 14.2847 80.4122 15.0617C80.8784 15.755 81.6195 17.309 81.7152 17.7991C81.7869 18.1457 81.512 20.0942 81.2848 20.7994C81.237 20.9668 81.0936 21.421 80.986 21.8155C80.8665 22.21 80.735 22.6403 80.6872 22.7718C80.6393 22.9033 80.5318 23.226 80.4481 23.489C79.5874 26.2742 77.3999 28.1151 74.7581 28.2944C73.3954 28.39 72.6065 28.127 71.7936 27.3261C71.1003 26.6328 70.7775 26.0232 70.3472 24.6246C69.9647 23.3575 69.9288 23.226 69.9288 22.987C69.9288 22.8555 69.8213 22.3295 69.6778 21.8035C69.5463 21.2895 69.3909 20.6918 69.3312 20.5006C69.1638 19.8431 68.7096 18.4685 68.602 18.2652C68.5422 18.1457 68.4944 18.0023 68.4944 17.9305C68.4944 17.823 68.1597 17.034 67.562 15.7789C67.1675 14.9541 66.1515 13.4838 65.5179 12.8263C65.243 12.5514 65.0278 12.2884 65.0278 12.2645C65.0278 12.133 66.6416 11.3799 67.5381 11.0811C68.3151 10.8181 68.7932 10.7105 70.1679 10.4714C70.921 10.34 73.3715 10.5073 74.2919 10.7583ZM98.3786 10.6866C99.7652 11.0333 102.323 12.0732 102.323 12.3004C102.323 12.3362 102.048 12.6709 101.714 13.0295C101.2 13.6033 99.574 15.8984 99.574 16.0658C99.574 16.0897 99.3947 16.5081 99.1795 16.9982C98.4981 18.4685 97.8765 20.4886 97.4223 22.5925C97.2908 23.226 97.0637 24.1226 96.8127 24.9832C96.5736 25.7722 95.9759 26.8839 95.5456 27.3142C94.7566 28.1031 94.3024 28.2705 92.8799 28.2585C91.5291 28.2466 90.9434 28.0912 89.7959 27.4218C89.1504 27.0512 87.9789 25.9036 87.7159 25.3896C87.6083 25.1984 87.4051 24.8039 87.2378 24.5051C86.8194 23.7161 86.2456 21.8035 85.887 20.0224C85.7794 19.4965 85.636 18.8988 85.5762 18.6956C85.5164 18.4924 85.4686 18.2294 85.4686 18.0979C85.4806 17.5361 86.1619 16.1016 86.9509 15.0019C87.7757 13.8424 88.2658 13.3284 89.234 12.6112C90.8119 11.4397 92.2105 10.8779 94.5534 10.4714C95.1033 10.3758 97.7092 10.5193 98.3786 10.6866Z"/><path d="M133.941 35.096C133.212 35.1677 131.239 35.5144 130.833 35.6339C128.968 36.1838 128.227 36.4587 126.852 37.1162C122.346 39.2798 118.915 41.8737 113.918 46.8584C112.078 48.7113 110.536 50.337 108.48 52.656C107.954 53.2536 107.475 53.7916 107.404 53.8633C107.344 53.935 106.985 54.3295 106.627 54.7479C106.268 55.1662 105.921 55.5607 105.85 55.6324C105.79 55.7161 105.491 56.0389 105.192 56.3616C104.893 56.6963 104.356 57.3059 103.997 57.7243C103.112 58.7523 103.112 58.7523 102.025 59.9597C99.586 62.6732 93.4299 68.6141 93.0713 68.6141C92.9637 68.6141 92.9876 67.9925 93.1191 67.3351C93.1789 67.0243 93.2864 66.3549 93.3582 65.8648C93.4299 65.3747 93.5614 64.4782 93.657 63.8924C93.7526 63.2947 93.8602 62.6014 93.908 62.3384C93.9439 62.0755 94.0276 61.5854 94.0754 61.2626C94.1232 60.9279 94.2547 60.1748 94.3742 59.5891C94.4818 58.9914 94.6253 58.2383 94.6731 57.9156C94.7328 57.5809 94.8763 56.9354 94.9839 56.4811C95.0914 56.0149 95.2229 55.4292 95.2708 55.1662C95.3305 54.9033 95.4142 54.5207 95.4501 54.3295C95.4979 54.1263 95.6055 53.7318 95.6891 53.433C95.7728 53.1341 95.9043 52.656 95.988 52.3571C96.0716 52.0583 96.1792 51.7116 96.227 51.5801C96.2868 51.4486 96.4183 51.0422 96.5378 50.6836C96.6574 50.325 96.8008 49.9783 96.8486 49.9066C96.8965 49.8469 96.9443 49.7273 96.9443 49.6317C96.9443 49.4524 97.9125 47.4681 98.3668 46.7389C98.4982 46.5118 98.6536 46.2368 98.7015 46.1412C99.1437 45.161 101.176 42.9376 102.443 42.0531C104.583 40.5588 107.356 39.6145 110.452 39.3157C112.568 39.1005 112.412 39.1603 112.627 38.5148C112.735 38.204 112.855 37.8095 112.89 37.6302L112.962 37.3074L111.265 37.2596C110.32 37.2357 107.356 37.2238 104.654 37.2357C99.4187 37.2716 97.793 37.4031 95.4501 38.0127C92.2465 38.8495 89.6406 40.3078 87.5965 42.3878C86.1023 43.9178 85.2416 45.1251 84.2734 47.0258C83.9745 47.6115 83.6757 48.1136 83.6159 48.1375C83.5442 48.1494 83.2095 47.5637 82.8509 46.8226C81.2491 43.4636 78.8703 41.037 75.6069 39.4471C73.4194 38.3833 71.6144 37.8454 68.9727 37.4748C67.5621 37.2716 61.4179 37.164 56.5169 37.2596C54.4131 37.3074 54.3892 37.3074 54.3892 37.5704C54.3892 37.929 54.6641 38.8256 54.8075 38.9451C54.8793 39.0049 55.3574 39.1124 55.8834 39.1961C58.7642 39.6623 60.9756 41.025 62.6731 43.4158C63.3066 44.2884 64.0477 45.7109 64.2031 46.3325C64.2629 46.5596 64.3705 46.9421 64.4422 47.1812C65.0877 49.4285 65.2072 50.4684 65.1953 54.2099C65.1953 57.5092 65.1116 58.6687 64.7291 61.0235C64.6215 61.681 64.49 62.5656 64.4303 62.9959C64.2509 64.2989 64.0956 65.2671 63.8923 66.5222C63.7848 67.1797 63.6533 68.0404 63.5935 68.4348C63.5337 68.8293 63.4022 69.7139 63.2947 70.4072C63.199 71.1005 63.0795 71.9612 63.0436 72.3198C62.936 73.5151 62.8643 73.7662 62.7089 73.7303C62.6133 73.7064 62.1232 73.288 61.5972 72.7979C56.9233 68.387 53.3253 66.582 49.1774 66.582C47.2289 66.582 45.7586 66.9406 43.9297 67.873C42.5072 68.5902 40.5109 70.2996 39.1602 71.9492C37.9409 73.4554 36.1359 76.5753 35.5023 78.2966C35.4187 78.5237 35.2872 78.8704 35.2035 79.0736C35.1198 79.2649 34.9883 79.6474 34.9047 79.9104C34.821 80.1733 34.7134 80.4961 34.6536 80.6276C34.6058 80.7591 34.5341 80.9981 34.4982 81.1655C34.4504 81.3328 34.3309 81.7632 34.2353 82.1218C34.1277 82.4804 33.9962 82.9944 33.9484 83.2574C33.8886 83.5204 33.7571 84.1659 33.6495 84.6918C33.2072 86.8554 33.004 89.3179 33.004 92.3422C33.004 95.3904 33.1833 97.5301 33.6495 99.873C34.0799 102.037 34.1874 102.527 34.4863 103.579C34.5939 103.973 34.7254 104.451 34.7851 104.654C34.8688 104.965 35.3469 106.28 35.8849 107.703C35.9685 107.93 36.4347 108.898 36.9248 109.854C37.403 110.811 37.8692 111.707 37.9409 111.851C38.0126 112.006 38.1083 112.126 38.168 112.126C38.2158 112.126 38.2517 112.185 38.2517 112.257C38.2517 112.424 40.3675 115.377 41.0847 116.19C45.3044 121.031 50.3847 124.067 56.6604 125.502C58.4295 125.908 59.7922 126.04 62.3384 126.04C66.7134 126.028 69.6301 125.382 73.0967 123.637C75.6069 122.37 78.6312 119.955 80.5199 117.684C81.1893 116.883 82.8389 114.576 82.8389 114.445C82.8389 114.397 82.9106 114.265 83.0063 114.17C83.4007 113.715 85.4687 109.603 85.4687 109.257C85.4687 109.185 85.5165 109.041 85.5763 108.922C85.6361 108.814 85.7795 108.48 85.8871 108.181C85.9947 107.882 86.1381 107.547 86.1979 107.44C86.2577 107.32 86.3055 107.129 86.3055 107.009C86.3055 106.89 86.3533 106.746 86.4011 106.675C86.4489 106.615 86.5924 106.268 86.7 105.91C87.1064 104.595 87.5128 103.208 87.6204 102.802C87.6802 102.575 87.7997 102.084 87.9073 101.726C88.0029 101.367 88.1464 100.77 88.2181 100.411C88.3018 100.052 88.4093 99.5622 88.4572 99.3351C88.6006 98.7852 89.1266 96.1076 89.2222 95.4501C89.2581 95.2469 89.3656 94.6014 89.4732 94.0157C89.5688 93.418 89.7123 92.5932 89.7721 92.1629C89.8318 91.7325 89.9633 90.8241 90.0709 90.1308C90.2622 88.8517 90.4056 87.8117 90.5969 86.2697C90.8718 84.0822 90.9794 83.3411 91.087 82.8629C91.1587 82.588 91.2065 82.1576 91.2065 81.9066C91.2065 81.6675 91.2782 81.046 91.3499 80.5319L91.5053 79.5876L92.5214 78.978C97.4702 76.0493 100.232 74.6866 102.658 73.9813C104.989 73.3119 107.177 73.6944 108.671 75.0452C109.233 75.5473 110.213 76.9458 110.213 77.2566C110.213 77.3403 110.261 77.4599 110.308 77.5196C110.428 77.6511 110.715 78.4759 110.906 79.1931C110.978 79.4561 111.085 79.8984 111.157 80.1733C111.289 80.6754 111.504 82.0142 111.599 82.8988C111.623 83.1618 111.707 83.8909 111.767 84.5125C112.209 88.6963 112.376 95.0318 112.472 110.452L112.544 124.259H125.992C140.743 124.259 140.384 124.27 142.966 123.529C144.687 123.027 147.15 121.892 148.226 121.115C149.433 120.218 151.071 118.676 151.907 117.636C152.146 117.337 152.385 117.062 152.421 117.027C152.613 116.871 153.963 114.696 154.358 113.919C154.501 113.62 154.645 113.357 154.681 113.321C154.752 113.249 155.517 111.683 155.792 111.05C155.888 110.823 156.103 110.321 156.282 109.95C156.82 108.755 156.808 108.731 156.127 108.444L155.529 108.193L154.728 109.472C153.7 111.098 153.425 111.444 152.087 112.783C149.995 114.887 147.652 116.13 144.998 116.548C142.87 116.883 140.802 116.405 138.902 115.162C137.025 113.931 135.112 111.241 133.941 108.181C133.833 107.882 133.69 107.547 133.63 107.44C133.57 107.32 133.523 107.129 133.523 107.009C133.523 106.89 133.475 106.746 133.427 106.687C133.295 106.543 132.961 105.312 132.506 103.34C132.399 102.873 132.267 102.312 132.208 102.084C132.148 101.857 132.076 101.475 132.04 101.248C132.004 101.021 131.885 100.423 131.777 99.9328C131.682 99.4427 131.538 98.6896 131.478 98.2593C131.311 97.1117 131.168 96.1913 130.952 94.8525C130.845 94.195 130.713 93.3343 130.654 92.9399C130.606 92.5454 130.474 91.6847 130.367 91.0273C130.068 89.2462 129.948 88.4692 129.829 87.7281C129.769 87.3455 129.685 86.9511 129.65 86.8315C129.614 86.7 129.53 86.2578 129.458 85.8274C129.183 84.1539 129.1 83.7116 128.92 82.8988C128.813 82.4326 128.681 81.8469 128.622 81.5839C128.562 81.3209 128.478 80.9384 128.442 80.7471C128.394 80.5439 128.287 80.1494 128.203 79.8506C128.119 79.5517 127.988 79.0736 127.904 78.7748C126.745 74.7464 125.131 71.2678 123.481 69.2716C121.688 67.108 119.381 65.6616 116.991 65.2073C113.273 64.5021 108.719 65.7333 102.766 69.0803C101.953 69.5226 101.188 69.9529 101.056 70.0247C100.65 70.2637 94.9002 73.8498 93.1071 74.9974C91.1945 76.2167 88.2061 78.0456 87.0944 78.6552C82.9346 80.9503 78.942 82.3967 75.4276 82.8988C73.0489 83.2335 69.8572 83.0781 67.7175 82.5282C65.9245 82.062 64.5617 81.4524 62.9002 80.3766C62.3623 80.0179 61.8961 79.7311 61.8722 79.7311C61.7765 79.7311 61.657 80.1733 61.5494 80.8667C61.4896 81.2611 61.3582 82.062 61.2625 82.6597C61.0474 83.9148 60.892 84.8711 60.7246 85.947C60.6648 86.3773 60.5334 87.2021 60.4258 87.7998C60.3301 88.3855 60.1867 89.2223 60.1269 89.6526C60.0672 90.0829 59.9237 90.9077 59.8281 91.5054C59.6488 92.5334 59.601 92.8681 59.3021 94.9122C59.2304 95.4023 59.1467 95.8805 59.1109 95.9881C59.0511 96.1554 58.9913 96.5977 58.6925 98.6776C58.6327 99.0721 58.5012 99.9089 58.3936 100.53C58.2741 101.152 58.1426 101.965 58.0948 102.324C57.796 104.344 57.7362 104.702 57.6286 105.252C57.5688 105.575 57.4613 106.244 57.3895 106.711C57.1026 108.635 56.9831 109.352 56.8277 110.153C56.7321 110.607 56.6604 111.133 56.6604 111.313C56.6604 111.492 56.6125 111.875 56.5408 112.149C56.4213 112.699 56.23 113.871 56.0507 115.078C55.8595 116.429 55.716 117.301 55.5128 118.461C55.4052 119.083 55.2737 119.919 55.2259 120.314C55.1183 121.079 55.0108 121.868 54.9151 122.489C54.8314 123.027 54.688 123.027 53.3492 122.454C53.146 122.358 52.9428 122.286 52.9069 122.286C52.8232 122.286 51.6876 121.772 50.3847 121.139C48.9861 120.457 46.9301 119.118 45.7108 118.09C44.5035 117.062 42.83 115.317 42.0171 114.217C41.8139 113.954 41.5868 113.668 41.4911 113.572C41.276 113.333 40.1404 111.576 39.6264 110.667C38.8016 109.185 37.8692 107.201 37.5225 106.149C37.403 105.79 37.2117 105.252 37.1041 104.953C36.9966 104.654 36.8651 104.224 36.8053 103.997C36.7575 103.77 36.626 103.28 36.5184 102.921C36.3272 102.252 36.3032 102.144 35.8849 99.873C35.2513 96.4662 35.0959 94.6373 35.1916 91.8043C35.2991 88.6246 35.4784 86.8913 35.9207 84.9309C36.2793 83.3172 36.3272 83.1379 36.5184 82.4804C36.626 82.1218 36.7455 81.6915 36.7814 81.5241C36.8173 81.3568 36.889 81.1655 36.9368 81.1057C36.9846 81.034 37.0563 80.8308 37.1041 80.6395C37.2356 80.0777 38.1322 78.0934 38.7777 76.9219C39.1841 76.1808 40.2958 74.5192 40.6424 74.1128C42.6267 71.8058 44.7904 70.3833 47.3365 69.7378C48.3765 69.4748 50.7911 69.4748 51.9387 69.7497C54.7239 70.3952 58.3697 72.4513 61.0832 74.9137C65.1475 78.5835 67.9685 79.8386 72.2001 79.8506C78.5236 79.8625 85.7437 76.6231 94.434 69.8932C97.4224 67.5861 98.7612 66.3429 104.356 60.7247C110.165 54.8794 110.32 54.7359 112.604 52.8233C116.477 49.56 120.218 47.3844 123.398 46.5596C124.545 46.2607 126.231 46.1053 127.522 46.189C129.506 46.3086 131.299 47.0258 132.578 48.2211C133.104 48.7232 134.12 50.1935 134.12 50.4804C134.12 50.5641 134.156 50.6836 134.204 50.7314C134.419 50.9466 134.706 52.5006 134.718 53.433C134.718 56.3377 133.08 59.1468 130.379 60.916C129.243 61.6571 129.183 61.7408 129.41 62.195L129.602 62.5536L130.594 62.4699C134.335 62.183 138.758 60.5693 142.129 58.2503C145.918 55.6324 149.588 51.5801 151.907 47.4322C152.158 46.9899 152.876 45.6989 153.019 45.424C153.15 45.1969 154.107 43.1169 154.382 42.4953C154.585 42.0052 154.609 41.9574 154.979 41.0011C155.099 40.7023 155.23 40.3556 155.278 40.2241C155.338 40.0926 155.469 39.7101 155.577 39.3874C155.697 39.0527 155.828 38.6821 155.876 38.5506C155.924 38.4191 156.115 37.8214 156.282 37.2357C156.462 36.638 156.653 36.0643 156.725 35.9447C156.784 35.8252 156.808 35.6817 156.772 35.6339C156.701 35.5024 154.908 35.4188 149.361 35.2634C144.544 35.1319 134.646 35.0243 133.941 35.096Z"/></g></svg></span>
+          <div class="brand__t"><b translate="no">KABUTT</b><span>Sistema de tienda</span></div>
+          <button type="button" class="fold" id="fold" aria-label="Plegar menú"><i data-lucide="panel-left" style="width:18px;height:18px"></i></button>
+        </div>
+        <nav class="nav" id="nav"></nav>
+        <div class="me"><span class="me__av">GN</span><div><b>Gianfranco N.</b><span id="meRole"></span></div></div>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="top">
+          <div class="crumb" id="crumb"><span data-vt-crumb>KABUTT</span> <i data-lucide="chevron-right" style="width:14px;height:14px"></i> <b>Inicio</b></div>
+          <label class="search"><i data-lucide="search" style="width:17px;height:17px"></i><span class="sr">Buscar</span><input id="q" name="q" type="search" placeholder="Buscar código o producto…" autocomplete="off" spellcheck="false"><span class="kbd">Ctrl&nbsp;K</span></label>
+          <button type="button" class="ibtn" id="scanBtn" data-to="/scan (abre la cámara)" aria-label="Escanear"><i data-lucide="scan-line" style="width:19px;height:19px"></i></button>
+          <a href="#" class="btn btn--gold" id="newBtn" data-to="/ventas?section=nueva"><i data-lucide="plus" style="width:17px;height:17px"></i>Nueva venta</a>
+          <button type="button" class="ibtn" id="logoutBtn" aria-label="Cerrar sesión" aria-haspopup="dialog"><i data-lucide="log-out" style="width:18px;height:18px"></i></button>
+        </div>
+
+        <div class="head">
+          <div>
+            <p class="head__meta" id="today"></p>
+            <h1 id="hola">Hola, Gianfranco</h1>
+            <p id="lead"></p>
+          </div>
+          <div class="head__actions">
+            <a href="#" class="btn btn--ghost" data-to="/ventas?section=cambio"><i data-lucide="arrow-left-right" style="width:16px;height:16px"></i>Cambio</a>
+            <a href="#" class="btn btn--ghost" data-to="/ventas?section=devolucion"><i data-lucide="undo-2" style="width:16px;height:16px"></i>Devolución</a>
+            <a href="#" class="btn btn--ghost" id="headGo"></a>
+          </div>
+        </div>
+
+        <div class="row">
+          <section class="panel" aria-labelledby="chartT">
+            <div class="chart-head">
+              <div><h2 id="chartT"></h2><p class="panel__sub" id="chartS"></p></div>
+              <div class="chips"><span class="chip" id="chipToday"></span><button type="button" class="chip chip--btn" id="tblBtn" aria-pressed="false">Ver tabla</button></div>
+            </div>
+            <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+          </section>
+
+          <section class="panel gauge-panel" aria-labelledby="gT" id="gPanel"></section>
+        </div>
+
+        <nav class="strip" aria-label="Accesos rápidos"><span class="strip__l">Accesos</span><span id="strip" style="display:contents"></span></nav>
+        <iframe class="frame" id="frame" title="Pantalla abierta"></iframe>
+      </div>
+    </div>
+    <div class="navtip" id="navtip" role="tooltip"></div>
+    <div class="dlg-scrim" id="dlgScrim" aria-hidden="true">
+      <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD">
+        <h2 id="dlgT">¿Cerrar sesión?</h2>
+        <p id="dlgD">Vas a salir de la cuenta actual. Para volver a entrar necesitarás tu usuario y contraseña.</p>
+        <div class="dlg__actions">
+          <button type="button" class="dlg__btn dlg__btn--ghost" id="dlgCancel">Cancelar</button>
+          <button type="button" class="dlg__btn dlg__btn--danger" id="dlgOk">Salir</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- Copia de inicio.html (celular). Si cambias inicio.html, vuelve a generar esta copia. -->
+<script type="text/html" id="mobile-src"><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#111111">
+<title>Maqueta v14 · Inicio KABUTT</title>
+<link href="vendor/geist.css" rel="stylesheet">
+<script src="vendor/lucide.min.js"><\/script>
+<!--
+  Lectura de diseño: inicio de la app interna de KABUTT, con la estructura de las
+  dos referencias que dio el usuario (cabecera oscura con perfil, tarjeta que se
+  monta sobre la cabecera, cuadrícula de accesos de 4 columnas, lista con estado,
+  barra inferior con botón central elevado). Contenido: el real de la app.
+  Dial: ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+  Razones:
+  - Cabecera negra: da identidad y contraste al nombre/rol; el oro de marca vive ahí y en lo presionado/seleccionado.
+  - Tarjeta "Hoy": asistencia del día (entrada/salida). Son datos reales del módulo Asistencia (hora configurada, hora marcada, siguiente acción).
+  - Botón de la cabecera: cerrar sesión (existe hoy). No hay notificaciones en la app, así que no se dibuja campana.
+  - Cuadrícula 4 columnas: acciones directas + módulos que no están en la barra inferior. La principal del rol va en negro (único foco).
+  - "En mi poder": lista con talla, modelo y Devolver; "Ver todo" lleva a /inventario/entregas.
+  - Barra inferior: mismas pestañas que BottomNav.tsx, Scan elevado al centro.
+  - Sin números ni personas inventadas: lo de ejemplo va entre corchetes o avisado en la barra de la maqueta.
+-->
+<style>
+/*
+  Estilo limpio (el que el usuario prefirió): cabecera negra, página gris muy claro,
+  tarjetas blancas. Dorado de marca solo en lo presionado o seleccionado.
+*/
+:root{
+  --page:#f4f4f6;
+  --card:#ffffff;
+  --soft:#f4f4f6;
+  --press:#e9e9ec;
+  --ink:#111111;
+  --ink-2:#3c3c43;
+  --muted:#66666d;            /* 5.3:1 sobre --page */
+  --line:#e6e6ea;
+  --gold:#8a5f1d;             /* presionado/seleccionado: 5.6:1 sobre blanco */
+  --gold-dark:#d9b46c;        /* sobre negro: 9.6:1 */
+  --danger:#c4271b;
+  --font:'Geist Variable',Geist,-apple-system,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{font-family:var(--font);font-optical-sizing:auto;color:var(--ink);background:#cfcfd4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none}
+a,button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero :focus-visible{outline-color:var(--gold-dark)}
+
+/* ---------- Controles de la maqueta ---------- */
+.demo{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;padding:10px 16px;background:#1c1c1e;color:#f2f2f7;font-size:13px;font-weight:500}
+.demo__g{display:flex;gap:4px;align-items:center}
+.demo__l{color:#aeaeb2;margin-right:4px}
+.demo button{border:1px solid #3a3a3c;padding:6px 10px;border-radius:8px;font-weight:600}
+.demo button[aria-pressed="true"]{background:#f2f2f7;color:#1c1c1e;border-color:#f2f2f7}
+.demo__n{color:#aeaeb2}
+.stage{display:flex;justify-content:center;padding:24px 12px 48px}
+.stage[data-view="mobile"] .app{width:393px;height:812px;border-radius:44px;border:10px solid #1c1c1e}
+.stage[data-view="desktop"] .app{width:min(1180px,100%);height:780px;border-radius:12px;border:1px solid #b9b9bf}
+
+/* ---------- App ---------- */
+.app{position:relative;overflow:hidden;background:var(--page);container-type:inline-size}
+.shell{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+.sidebar{display:none}
+.scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.scroll::-webkit-scrollbar{display:none}
+
+/* Cabecera clara */
+.hero{background:var(--ink);color:#fff;padding:calc(52px + env(safe-area-inset-top,0px)) 20px 96px;border-radius:0 0 28px 28px}
+.statusbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;padding:0 30px;font-size:15px;font-weight:600;color:#fff;z-index:3;pointer-events:none}
+.app:has(.today[hidden]) .hero{padding-bottom:20px}
+/* Marca de agua: el emblema del logo KABUTT (src/assets/logo.svg), en oro muy tenue, cortado a la derecha */
+.hero{position:relative;overflow:hidden}
+.hero__mark{position:absolute;right:-46px;top:6px;width:250px;height:auto;color:var(--gold-dark);opacity:.13;pointer-events:none}
+.who{position:relative;z-index:1}
+.today{position:relative;z-index:2}
+.who{display:flex;align-items:center;gap:12px}
+.who__av{width:46px;height:46px;border-radius:999px;background:#2a2a2d;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--gold-dark)}
+.who__t{flex:1;min-width:0}
+.who__role{display:block;font-size:13px;color:#b9b9be}
+.who__name{display:block;font-size:18px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round{width:46px;height:46px;border-radius:999px;background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform 100ms var(--ease-out)}
+.round:active{transform:scale(.94);color:var(--gold)}
+
+.page{padding:0 16px;max-width:760px}
+
+/* Tarjeta de ventas */
+.today{margin-top:-76px;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(17,17,17,.08)}
+.today__top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.today__k{display:block;font-size:13px;color:var(--muted)}
+.today__d{margin:2px 0 0;font-size:17px;font-weight:600;letter-spacing:-.014em;white-space:nowrap}
+.today__go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);font-size:13px;font-weight:600;white-space:nowrap}
+.today__go:active{color:var(--gold);background:var(--press)}
+.clock{display:grid;grid-template-columns:1fr 1px 1fr;background:var(--soft);border-radius:16px;padding:14px 6px}
+.clock__sep{background:var(--line)}
+.clock__c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0 6px}
+.clock__l{font-size:13px;color:var(--muted)}
+.clock__t{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* Estados de la tarjeta: cargando (esqueleto quieto), sin ventas y error */
+.sk{display:block;border-radius:8px;background:currentColor;opacity:.1}
+.today__state{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--soft);font-size:14px;line-height:1.4;color:var(--muted)}
+.today__state b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+.today__state > div{flex:1;min-width:0}
+.today__retry{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:var(--page);font-size:13px;font-weight:600}
+.today__retry:active{transform:scale(.97)}
+
+/* Cuadrícula de accesos */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 4px;margin-top:22px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;line-height:1.2;letter-spacing:-.01em;text-align:center;white-space:nowrap;color:var(--ink)}
+/* Cada acción tiene su color (--c), siempre el mismo en toda la app. Iconos Lucide, trazo 2. */
+.tile__i{width:60px;height:60px;border-radius:18px;background:var(--card);display:grid;place-items:center;color:var(--c);box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform 120ms var(--ease-out),background-color 120ms var(--ease-out)}
+.tile--main .tile__i{background:var(--ink);color:#fff;box-shadow:none}
+.tile:active .tile__i{transform:scale(.94);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.tile--main:active .tile__i{background:#2a2a2d;color:var(--gold-dark)}
+
+/* En mi poder: panel marino */
+.panel{margin-top:24px;background:var(--card);border-radius:22px;padding:16px 16px 6px}
+.panel__h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.panel__h h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.012em}
+.panel__h a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.panel__h a:active{color:var(--gold)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0}
+.item + .item{border-top:1px solid var(--line)}
+.size{flex:none;width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.item__t{flex:1;min-width:0}
+.item__t strong{display:block;font-size:15px;font-weight:600;letter-spacing:-.008em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item__t span{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600;transition:transform 100ms var(--ease-out)}
+.back:active{transform:scale(.96);color:var(--gold);background:var(--press)}
+
+@media (hover:hover) and (pointer:fine){
+  .tile:not(.tile--main):hover .tile__i{background:color-mix(in srgb,var(--c) 8%,#fff)}
+  .back:hover{background:var(--press)}
+}
+
+/* Barra inferior con Scan elevado */
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:flex-start;height:calc(78px + env(safe-area-inset-bottom,0px));padding:10px 8px 0;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(17,17,17,.08)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;justify-content:center;font-size:12px;font-weight:500;color:var(--muted)}
+.tab.is-on{color:var(--gold);font-weight:600}
+.tab:active{color:var(--gold)}
+.scan{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted)}
+.scan__b{width:64px;height:64px;margin-top:-36px;border-radius:999px;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px var(--page);transition:transform 100ms var(--ease-out)}
+.scan:active .scan__b{transform:scale(.94);color:var(--gold-dark)}
+.scan:active{color:var(--gold)}
+
+/* Aviso (solo maqueta) */
+.toast{position:absolute;left:50%;top:50px;z-index:30;max-width:calc(100% - 32px);padding:10px 16px;border-radius:22px;background:#fff;color:var(--ink);box-shadow:0 8px 28px rgba(17,17,17,.25);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-12px) scale(.96);opacity:0;transition:transform 240ms var(--ease-out),opacity 180ms var(--ease-out);pointer-events:none}
+.toast.is-on{transform:translate(-50%,0) scale(1);opacity:1}
+.toast code{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--gold)}
+
+/* Hoja de confirmación */
+.scrim{position:absolute;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none}
+.sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:21;padding:8px 16px 16px;border-radius:30px;background:#fff;box-shadow:0 10px 40px rgba(17,17,17,.25);transform:translateY(120%);touch-action:none;visibility:hidden}
+.sheet__grab{width:36px;height:5px;border-radius:3px;background:#d1d1d6;margin:0 auto 14px}
+.sheet h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.015em;text-align:center}
+.sheet p{margin:6px 0 0;font-size:15px;color:var(--muted);text-align:center}
+.sheet__actions{display:grid;gap:8px;margin-top:18px}
+.sheet__btn{min-height:52px;border-radius:16px;background:var(--soft);font-size:16px;font-weight:600;transition:transform 100ms var(--ease-out)}
+.sheet__btn:active{transform:scale(.98)}
+.sheet__btn--main{background:var(--ink);color:#fff}
+.sheet__btn--danger{color:var(--danger)}
+
+/* ---------- Escritorio ---------- */
+@container (min-width:900px){
+  .shell{grid-template-columns:240px minmax(0,1fr)}
+  .sidebar{display:flex;flex-direction:column;gap:2px;padding:20px 10px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto}
+  .sidebar__brand{padding:4px 12px 18px;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold)}
+  .side{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .side.is-on{background:var(--soft);color:var(--gold);font-weight:600}
+  .side:active{color:var(--gold)}
+  .nav,.statusbar{display:none}
+  .scroll{padding-bottom:40px}
+  .hero{padding:28px 32px 100px;border-radius:0 0 28px 0}
+  .page{padding:0 32px;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}
+  .today,.grid{grid-column:1}
+  .panel{grid-column:2;grid-row:1 / span 2;margin-top:-76px;box-shadow:0 10px 30px rgba(17,17,17,.08)}
+  .sheet{left:50%;right:auto;width:420px;bottom:24px;margin-left:-210px}
+  .toast{top:16px}
+  @media (hover:hover) and (pointer:fine){.side:hover:not(.is-on){background:var(--soft)}}
+}
+/* ---------- Tema oscuro (mismo de la maqueta de laptop/tablet) ---------- */
+.app[data-theme="dark"]{--page:#121110;--card:#1c1b18;--soft:#24221e;--press:#2c2a25;--line:rgba(255,255,255,.08);
+  --ink:#f4f1ea;--ink-2:#c9c3b6;--muted:#a29b8d;--gold:#d9b46c;color:var(--ink);
+  background:radial-gradient(90% 40% at 80% 0%, #2a2721 0%, transparent 70%),var(--page)}
+/* En oscuro la cabecera va más oscura que la tarjeta, para que la tarjeta se lea "encima" y no se mezclen */
+/* Tres niveles: fondo #121110 < cabecera (café cálido con brillo dorado) < tarjeta (más clara) */
+.app[data-theme="dark"] .hero{background:radial-gradient(90% 120% at 100% 0%,rgba(217,180,108,.16) 0%,transparent 60%),linear-gradient(180deg,#26221c 0%,#1d1a16 100%);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.app[data-theme="dark"] .round{background:#2c2a25;color:var(--ink)}
+.app[data-theme="dark"] .today{background:#322e27;border:1px solid rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -12px rgba(0,0,0,.7)}
+.app[data-theme="dark"] .clock{background:rgba(255,255,255,.05)}
+.app[data-theme="dark"] .clock__sep{background:rgba(255,255,255,.12)}
+.app[data-theme="dark"] .today__go{background:rgba(255,255,255,.08)}
+.app[data-theme="dark"] .hero__mark{opacity:.12}
+.app[data-theme="dark"] .panel{border:1px solid var(--line)}
+.app[data-theme="dark"] .tile__i{box-shadow:none;border:1px solid var(--line)}
+.app[data-theme="dark"] .tile--main .tile__i{background:var(--gold-dark);color:var(--gold-ink,#1d1607);border-color:transparent}
+.app[data-theme="dark"] .tile:active .tile__i{background:color-mix(in srgb,var(--c) 18%,#1c1b18)}
+.app[data-theme="dark"] .tile--main:active .tile__i{background:#c9a35e;color:var(--gold-ink,#1d1607)}
+.app[data-theme="dark"] .scan__b{background:var(--gold-dark);color:var(--gold-ink,#1d1607)}
+.app[data-theme="dark"] .nav{box-shadow:0 -6px 24px rgba(0,0,0,.4);border-top:1px solid var(--line)}
+.app[data-theme="dark"] .toast{background:#f4f1ea;color:#121110}
+.app[data-theme="dark"] .sheet{background:var(--card)}
+.app[data-theme="dark"] .sheet__btn--main{background:var(--gold-dark);color:var(--gold-ink,#1d1607)}
+.app[data-theme="dark"] .sheet__grab{background:#3a372f}
+@media (hover:hover) and (pointer:fine){.app[data-theme="dark"] .tile:not(.tile--main):hover .tile__i{background:color-mix(in srgb,var(--c) 10%,#1c1b18)}}
+
+/* Tema claro: la tarjeta de ventas con el mismo diseño que en oscuro (borde fino, brillo arriba, sombra profunda),
+   pero en colores claros. La cabecera sigue negra como antes. */
+.app:not([data-theme="dark"]) .today{border:1px solid rgba(17,17,17,.07);box-shadow:0 1px 0 #fff inset,0 18px 40px -14px rgba(17,17,17,.22)}
+
+/* Dentro de la maqueta completa (maqueta.html): sin barra de controles ni márgenes */
+body.is-embed{background:transparent}
+body.is-embed .demo{display:none}
+body.is-embed .stage{padding:0}
+
+@media (prefers-reduced-motion:reduce){
+  .round,.tile__i,.back,.scan__b,.sheet__btn,.toast{transition:opacity 150ms ease}
+  .round:active,.tile:active .tile__i,.back:active,.scan:active .scan__b,.sheet__btn:active{transform:none}
+}
+</style>
+<script src="vitrina.js?v=misidev-redesign-20"><\/script>
+</head>
+<body>
+
+<header class="demo" role="toolbar" aria-label="Controles de la maqueta">
+  <div class="demo__g" id="gRole">
+    <span class="demo__l">Rol</span>
+    <button type="button" data-v="colaborador" aria-pressed="true">Colaborador</button>
+    <button type="button" data-v="cajero" aria-pressed="false">Caja</button>
+    <button type="button" data-v="almacen" aria-pressed="false">Almacén</button>
+    <button type="button" data-v="admin" aria-pressed="false">Admin</button>
+  </div>
+  <div class="demo__g" id="gHold">
+    <span class="demo__l">En mi poder</span>
+    <button type="button" data-v="items" aria-pressed="true">Con pares</button>
+    <button type="button" data-v="none" aria-pressed="false">Vacío</button>
+  </div>
+  <div class="demo__g" id="gView" hidden>
+    <span class="demo__l">Vista</span>
+    <button type="button" data-v="mobile" aria-pressed="true">Móvil</button>
+    <button type="button" data-v="desktop" aria-pressed="false">Escritorio</button>
+  </div>
+  <span class="demo__n">Maqueta v14 · cifras y pares de ejemplo</span>
+</header>
+
+<div class="stage" id="stage" data-view="mobile">
+  <div class="app" id="app">
+    <div class="statusbar" aria-hidden="true">9:41</div>
+    <div class="shell">
+      <nav class="sidebar" aria-label="Módulos">
+        <span class="sidebar__brand">KABUTT</span>
+        <div id="side"></div>
+      </nav>
+
+      <div class="scroll" id="scroll">
+        <header class="hero">
+          <svg class="hero__mark" viewBox="30 -2 132 130" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M83.2213 0.537941C83.0062 0.836783 82.8388 1.13562 82.8388 1.19539C82.8388 1.26712 82.791 1.31493 82.7193 1.31493C82.6595 1.31493 82.5997 1.36274 82.5997 1.42251C82.5997 1.51814 81.5837 3.08407 81.3087 3.40682C81.249 3.47855 81.1773 3.58613 81.1533 3.6459C81.1294 3.71762 80.8545 4.14795 80.5318 4.6261C80.221 5.09229 79.9699 5.53458 79.9699 5.61825C79.9699 5.78561 80.3166 6.32352 80.6632 6.69409C81.0219 7.06465 81.8825 8.39151 82.1933 9.02505C82.3965 9.45539 82.4204 9.73032 82.3846 11.9537C82.3607 13.3045 82.3129 14.4401 82.2531 14.4998C82.2053 14.5477 81.8945 14.201 81.5598 13.7228C80.8665 12.7187 79.3005 11.1767 78.3801 10.591C76.1806 9.1924 74.1843 8.60667 71.5665 8.60667C68.7096 8.60667 67.1197 9.06091 64.1313 10.7583L63.6532 11.0333L62.8164 10.4954C60.5811 9.04896 58.525 8.3676 56.4212 8.3676C54.6162 8.3676 53.1339 8.82184 51.5202 9.86181C49.6434 11.0572 47.958 13.4121 47.3842 15.6235C47.1212 16.6635 47.1571 17.1296 47.5874 18.1099C47.7309 18.4326 48.4242 20.405 49.0218 22.1741C49.2848 22.963 49.5478 23.7161 49.5956 23.8476C49.6554 23.9791 49.7869 24.3497 49.9064 24.6844C50.014 25.0071 50.1455 25.3896 50.2053 25.5211C50.265 25.6526 50.3248 25.8678 50.3607 25.9993C50.3965 26.1308 50.6475 26.8599 50.9225 27.613C51.1974 28.3661 51.5202 29.2865 51.6397 29.6452C52.0222 30.7688 52.1896 31.1872 52.2733 31.2709C52.3211 31.3187 52.3569 31.4741 52.3569 31.6175C52.3569 31.749 52.4047 31.9164 52.4526 31.9881C52.5123 32.0478 52.6558 32.4304 52.7873 32.8487C53.2056 34.2115 52.5362 34.08 59.1108 34.068C64.6573 34.068 67.4425 34.1636 69.3312 34.4386C75.571 35.3471 79.5755 37.4031 82.8269 41.3837C83.305 41.9694 83.6397 42.2802 83.7473 42.2324C83.831 42.1965 84.0222 42.0053 84.1418 41.802C84.6319 41.0131 85.9109 39.6743 86.9867 38.8136C90.286 36.1719 94.3502 34.6896 99.813 34.1756C101.403 34.0202 108.814 33.9963 112.006 34.1397C113.512 34.1995 113.894 34.1875 114.002 34.0561C114.074 33.9604 114.301 33.3747 114.516 32.7531C114.719 32.1315 114.934 31.5219 114.994 31.4143C115.066 31.2948 115.114 31.1155 115.114 31.0198C115.114 30.9242 115.162 30.7449 115.221 30.6254C115.293 30.5178 115.556 29.7527 115.831 28.9279C116.106 28.1031 116.369 27.3381 116.441 27.2305C116.5 27.111 116.548 26.9197 116.548 26.8002C116.548 26.6806 116.584 26.5372 116.632 26.4894C116.727 26.4057 116.871 26.0112 117.397 24.4453C117.588 23.8476 117.803 23.2738 117.863 23.1663C117.935 23.0467 117.983 22.8674 117.983 22.7718C117.983 22.6762 118.03 22.4969 118.09 22.3773C118.341 21.8753 118.58 21.2537 118.58 21.0983C118.58 20.9907 118.628 20.8233 118.688 20.7038C118.76 20.5962 118.939 20.1061 119.106 19.628C119.274 19.1618 119.549 18.4087 119.716 17.9545C120.075 16.9862 120.086 16.4005 119.788 15.3246C119.298 13.5555 118.377 12.0493 116.99 10.7703C114.911 8.84575 111.874 7.98508 109.197 8.54691C107.475 8.90552 105.551 9.71837 104.308 10.6029C103.638 11.0811 103.865 11.1289 102.024 10.1248C100.124 9.08482 98.2352 8.61863 95.9759 8.60667C92.0073 8.60667 88.9113 10.0292 86.2337 13.0893C85.8392 13.5555 85.3969 14.1054 85.2654 14.3325C85.1339 14.5477 84.9905 14.6791 84.9427 14.6074C84.9068 14.5477 84.859 13.3642 84.847 11.9896L84.8112 9.49125L85.1459 8.83379C85.4208 8.28393 86.1022 7.33958 86.9509 6.32352C87.3932 5.79756 87.2019 5.21183 86.1141 3.6698C85.887 3.35901 85.7077 3.04821 85.7077 2.98845C85.7077 2.91672 85.6599 2.86891 85.5882 2.86891C85.5284 2.86891 85.4686 2.80914 85.4686 2.73742C85.4686 2.6657 85.3371 2.43858 85.1698 2.22341C85.0024 2.00824 84.8709 1.78112 84.8709 1.73331C84.8709 1.68549 84.7394 1.45837 84.5721 1.24321C84.4047 1.02804 84.2733 0.812875 84.2733 0.777014C84.2733 0.645524 83.7832 2.51557e-05 83.6875 2.51557e-05C83.6397 2.51557e-05 83.4245 0.239099 83.2213 0.537941ZM59.0032 10.3878C61.8003 11.2365 64.5377 13.5077 65.8646 16.0658C66.0439 16.4124 66.2471 16.7949 66.3188 16.9145C66.9404 18.074 67.5859 20.3332 67.7174 21.7557C67.9684 24.5887 66.4145 26.8958 63.8205 27.5652C62.8044 27.8282 60.9516 27.7445 59.9714 27.3859C57.1504 26.3818 55.5844 24.1226 55.5844 21.0505C55.5844 20.2137 55.5366 19.9507 55.3812 19.7595C55.1182 19.4606 54.0663 18.8032 53.1817 18.3848C52.4765 18.0381 50.3726 17.4524 49.8467 17.4524C49.2729 17.4404 49.2131 17.3209 49.3685 16.5439C49.4522 16.1494 49.5837 15.6235 49.6673 15.3605C50.528 12.6709 52.9905 10.4356 55.4649 10.1128C56.2897 10.0053 58.274 10.1607 59.0032 10.3878ZM112.484 10.2563C112.651 10.3161 113.022 10.4714 113.321 10.591C114.875 11.2126 116.524 12.8622 117.301 14.5835C117.624 15.3127 117.983 16.5917 117.983 17.034C117.983 17.3448 117.959 17.3568 116.787 17.5719C115.078 17.8947 113.106 18.7314 112.149 19.5562L111.659 19.9746L111.611 21.3134C111.587 22.0426 111.516 22.8435 111.444 23.0706C110.547 26.1547 107.511 28.1509 104.403 27.7206C102.216 27.4218 100.53 26.1069 99.813 24.1345C99.6337 23.6444 99.574 23.1902 99.574 22.1861C99.574 21.4688 99.6218 20.7158 99.6815 20.5125C99.7413 20.3093 99.8848 19.8192 99.9923 19.4248C100.1 19.0303 100.243 18.6119 100.303 18.5043C100.363 18.3848 100.411 18.2294 100.411 18.1577C100.411 18.0859 100.638 17.5958 100.901 17.0579C101.176 16.52 101.463 15.9582 101.534 15.8147C101.606 15.6593 101.702 15.5398 101.761 15.5398C101.809 15.5398 101.845 15.48 101.845 15.4083C101.845 15.2171 102.419 14.4879 103.28 13.5914C104.917 11.8581 107.32 10.4714 109.256 10.1487C109.95 10.0292 112.101 10.1009 112.484 10.2563ZM74.2919 10.7583C75.4036 11.0452 76.3958 11.4875 77.3879 12.133C78.2127 12.659 79.8863 14.2847 80.4122 15.0617C80.8784 15.755 81.6195 17.309 81.7152 17.7991C81.7869 18.1457 81.512 20.0942 81.2848 20.7994C81.237 20.9668 81.0936 21.421 80.986 21.8155C80.8665 22.21 80.735 22.6403 80.6872 22.7718C80.6393 22.9033 80.5318 23.226 80.4481 23.489C79.5874 26.2742 77.3999 28.1151 74.7581 28.2944C73.3954 28.39 72.6065 28.127 71.7936 27.3261C71.1003 26.6328 70.7775 26.0232 70.3472 24.6246C69.9647 23.3575 69.9288 23.226 69.9288 22.987C69.9288 22.8555 69.8213 22.3295 69.6778 21.8035C69.5463 21.2895 69.3909 20.6918 69.3312 20.5006C69.1638 19.8431 68.7096 18.4685 68.602 18.2652C68.5422 18.1457 68.4944 18.0023 68.4944 17.9305C68.4944 17.823 68.1597 17.034 67.562 15.7789C67.1675 14.9541 66.1515 13.4838 65.5179 12.8263C65.243 12.5514 65.0278 12.2884 65.0278 12.2645C65.0278 12.133 66.6416 11.3799 67.5381 11.0811C68.3151 10.8181 68.7932 10.7105 70.1679 10.4714C70.921 10.34 73.3715 10.5073 74.2919 10.7583ZM98.3786 10.6866C99.7652 11.0333 102.323 12.0732 102.323 12.3004C102.323 12.3362 102.048 12.6709 101.714 13.0295C101.2 13.6033 99.574 15.8984 99.574 16.0658C99.574 16.0897 99.3947 16.5081 99.1795 16.9982C98.4981 18.4685 97.8765 20.4886 97.4223 22.5925C97.2908 23.226 97.0637 24.1226 96.8127 24.9832C96.5736 25.7722 95.9759 26.8839 95.5456 27.3142C94.7566 28.1031 94.3024 28.2705 92.8799 28.2585C91.5291 28.2466 90.9434 28.0912 89.7959 27.4218C89.1504 27.0512 87.9789 25.9036 87.7159 25.3896C87.6083 25.1984 87.4051 24.8039 87.2378 24.5051C86.8194 23.7161 86.2456 21.8035 85.887 20.0224C85.7794 19.4965 85.636 18.8988 85.5762 18.6956C85.5164 18.4924 85.4686 18.2294 85.4686 18.0979C85.4806 17.5361 86.1619 16.1016 86.9509 15.0019C87.7757 13.8424 88.2658 13.3284 89.234 12.6112C90.8119 11.4397 92.2105 10.8779 94.5534 10.4714C95.1033 10.3758 97.7092 10.5193 98.3786 10.6866Z"/><path d="M133.941 35.096C133.212 35.1677 131.239 35.5144 130.833 35.6339C128.968 36.1838 128.227 36.4587 126.852 37.1162C122.346 39.2798 118.915 41.8737 113.918 46.8584C112.078 48.7113 110.536 50.337 108.48 52.656C107.954 53.2536 107.475 53.7916 107.404 53.8633C107.344 53.935 106.985 54.3295 106.627 54.7479C106.268 55.1662 105.921 55.5607 105.85 55.6324C105.79 55.7161 105.491 56.0389 105.192 56.3616C104.893 56.6963 104.356 57.3059 103.997 57.7243C103.112 58.7523 103.112 58.7523 102.025 59.9597C99.586 62.6732 93.4299 68.6141 93.0713 68.6141C92.9637 68.6141 92.9876 67.9925 93.1191 67.3351C93.1789 67.0243 93.2864 66.3549 93.3582 65.8648C93.4299 65.3747 93.5614 64.4782 93.657 63.8924C93.7526 63.2947 93.8602 62.6014 93.908 62.3384C93.9439 62.0755 94.0276 61.5854 94.0754 61.2626C94.1232 60.9279 94.2547 60.1748 94.3742 59.5891C94.4818 58.9914 94.6253 58.2383 94.6731 57.9156C94.7328 57.5809 94.8763 56.9354 94.9839 56.4811C95.0914 56.0149 95.2229 55.4292 95.2708 55.1662C95.3305 54.9033 95.4142 54.5207 95.4501 54.3295C95.4979 54.1263 95.6055 53.7318 95.6891 53.433C95.7728 53.1341 95.9043 52.656 95.988 52.3571C96.0716 52.0583 96.1792 51.7116 96.227 51.5801C96.2868 51.4486 96.4183 51.0422 96.5378 50.6836C96.6574 50.325 96.8008 49.9783 96.8486 49.9066C96.8965 49.8469 96.9443 49.7273 96.9443 49.6317C96.9443 49.4524 97.9125 47.4681 98.3668 46.7389C98.4982 46.5118 98.6536 46.2368 98.7015 46.1412C99.1437 45.161 101.176 42.9376 102.443 42.0531C104.583 40.5588 107.356 39.6145 110.452 39.3157C112.568 39.1005 112.412 39.1603 112.627 38.5148C112.735 38.204 112.855 37.8095 112.89 37.6302L112.962 37.3074L111.265 37.2596C110.32 37.2357 107.356 37.2238 104.654 37.2357C99.4187 37.2716 97.793 37.4031 95.4501 38.0127C92.2465 38.8495 89.6406 40.3078 87.5965 42.3878C86.1023 43.9178 85.2416 45.1251 84.2734 47.0258C83.9745 47.6115 83.6757 48.1136 83.6159 48.1375C83.5442 48.1494 83.2095 47.5637 82.8509 46.8226C81.2491 43.4636 78.8703 41.037 75.6069 39.4471C73.4194 38.3833 71.6144 37.8454 68.9727 37.4748C67.5621 37.2716 61.4179 37.164 56.5169 37.2596C54.4131 37.3074 54.3892 37.3074 54.3892 37.5704C54.3892 37.929 54.6641 38.8256 54.8075 38.9451C54.8793 39.0049 55.3574 39.1124 55.8834 39.1961C58.7642 39.6623 60.9756 41.025 62.6731 43.4158C63.3066 44.2884 64.0477 45.7109 64.2031 46.3325C64.2629 46.5596 64.3705 46.9421 64.4422 47.1812C65.0877 49.4285 65.2072 50.4684 65.1953 54.2099C65.1953 57.5092 65.1116 58.6687 64.7291 61.0235C64.6215 61.681 64.49 62.5656 64.4303 62.9959C64.2509 64.2989 64.0956 65.2671 63.8923 66.5222C63.7848 67.1797 63.6533 68.0404 63.5935 68.4348C63.5337 68.8293 63.4022 69.7139 63.2947 70.4072C63.199 71.1005 63.0795 71.9612 63.0436 72.3198C62.936 73.5151 62.8643 73.7662 62.7089 73.7303C62.6133 73.7064 62.1232 73.288 61.5972 72.7979C56.9233 68.387 53.3253 66.582 49.1774 66.582C47.2289 66.582 45.7586 66.9406 43.9297 67.873C42.5072 68.5902 40.5109 70.2996 39.1602 71.9492C37.9409 73.4554 36.1359 76.5753 35.5023 78.2966C35.4187 78.5237 35.2872 78.8704 35.2035 79.0736C35.1198 79.2649 34.9883 79.6474 34.9047 79.9104C34.821 80.1733 34.7134 80.4961 34.6536 80.6276C34.6058 80.7591 34.5341 80.9981 34.4982 81.1655C34.4504 81.3328 34.3309 81.7632 34.2353 82.1218C34.1277 82.4804 33.9962 82.9944 33.9484 83.2574C33.8886 83.5204 33.7571 84.1659 33.6495 84.6918C33.2072 86.8554 33.004 89.3179 33.004 92.3422C33.004 95.3904 33.1833 97.5301 33.6495 99.873C34.0799 102.037 34.1874 102.527 34.4863 103.579C34.5939 103.973 34.7254 104.451 34.7851 104.654C34.8688 104.965 35.3469 106.28 35.8849 107.703C35.9685 107.93 36.4347 108.898 36.9248 109.854C37.403 110.811 37.8692 111.707 37.9409 111.851C38.0126 112.006 38.1083 112.126 38.168 112.126C38.2158 112.126 38.2517 112.185 38.2517 112.257C38.2517 112.424 40.3675 115.377 41.0847 116.19C45.3044 121.031 50.3847 124.067 56.6604 125.502C58.4295 125.908 59.7922 126.04 62.3384 126.04C66.7134 126.028 69.6301 125.382 73.0967 123.637C75.6069 122.37 78.6312 119.955 80.5199 117.684C81.1893 116.883 82.8389 114.576 82.8389 114.445C82.8389 114.397 82.9106 114.265 83.0063 114.17C83.4007 113.715 85.4687 109.603 85.4687 109.257C85.4687 109.185 85.5165 109.041 85.5763 108.922C85.6361 108.814 85.7795 108.48 85.8871 108.181C85.9947 107.882 86.1381 107.547 86.1979 107.44C86.2577 107.32 86.3055 107.129 86.3055 107.009C86.3055 106.89 86.3533 106.746 86.4011 106.675C86.4489 106.615 86.5924 106.268 86.7 105.91C87.1064 104.595 87.5128 103.208 87.6204 102.802C87.6802 102.575 87.7997 102.084 87.9073 101.726C88.0029 101.367 88.1464 100.77 88.2181 100.411C88.3018 100.052 88.4093 99.5622 88.4572 99.3351C88.6006 98.7852 89.1266 96.1076 89.2222 95.4501C89.2581 95.2469 89.3656 94.6014 89.4732 94.0157C89.5688 93.418 89.7123 92.5932 89.7721 92.1629C89.8318 91.7325 89.9633 90.8241 90.0709 90.1308C90.2622 88.8517 90.4056 87.8117 90.5969 86.2697C90.8718 84.0822 90.9794 83.3411 91.087 82.8629C91.1587 82.588 91.2065 82.1576 91.2065 81.9066C91.2065 81.6675 91.2782 81.046 91.3499 80.5319L91.5053 79.5876L92.5214 78.978C97.4702 76.0493 100.232 74.6866 102.658 73.9813C104.989 73.3119 107.177 73.6944 108.671 75.0452C109.233 75.5473 110.213 76.9458 110.213 77.2566C110.213 77.3403 110.261 77.4599 110.308 77.5196C110.428 77.6511 110.715 78.4759 110.906 79.1931C110.978 79.4561 111.085 79.8984 111.157 80.1733C111.289 80.6754 111.504 82.0142 111.599 82.8988C111.623 83.1618 111.707 83.8909 111.767 84.5125C112.209 88.6963 112.376 95.0318 112.472 110.452L112.544 124.259H125.992C140.743 124.259 140.384 124.27 142.966 123.529C144.687 123.027 147.15 121.892 148.226 121.115C149.433 120.218 151.071 118.676 151.907 117.636C152.146 117.337 152.385 117.062 152.421 117.027C152.613 116.871 153.963 114.696 154.358 113.919C154.501 113.62 154.645 113.357 154.681 113.321C154.752 113.249 155.517 111.683 155.792 111.05C155.888 110.823 156.103 110.321 156.282 109.95C156.82 108.755 156.808 108.731 156.127 108.444L155.529 108.193L154.728 109.472C153.7 111.098 153.425 111.444 152.087 112.783C149.995 114.887 147.652 116.13 144.998 116.548C142.87 116.883 140.802 116.405 138.902 115.162C137.025 113.931 135.112 111.241 133.941 108.181C133.833 107.882 133.69 107.547 133.63 107.44C133.57 107.32 133.523 107.129 133.523 107.009C133.523 106.89 133.475 106.746 133.427 106.687C133.295 106.543 132.961 105.312 132.506 103.34C132.399 102.873 132.267 102.312 132.208 102.084C132.148 101.857 132.076 101.475 132.04 101.248C132.004 101.021 131.885 100.423 131.777 99.9328C131.682 99.4427 131.538 98.6896 131.478 98.2593C131.311 97.1117 131.168 96.1913 130.952 94.8525C130.845 94.195 130.713 93.3343 130.654 92.9399C130.606 92.5454 130.474 91.6847 130.367 91.0273C130.068 89.2462 129.948 88.4692 129.829 87.7281C129.769 87.3455 129.685 86.9511 129.65 86.8315C129.614 86.7 129.53 86.2578 129.458 85.8274C129.183 84.1539 129.1 83.7116 128.92 82.8988C128.813 82.4326 128.681 81.8469 128.622 81.5839C128.562 81.3209 128.478 80.9384 128.442 80.7471C128.394 80.5439 128.287 80.1494 128.203 79.8506C128.119 79.5517 127.988 79.0736 127.904 78.7748C126.745 74.7464 125.131 71.2678 123.481 69.2716C121.688 67.108 119.381 65.6616 116.991 65.2073C113.273 64.5021 108.719 65.7333 102.766 69.0803C101.953 69.5226 101.188 69.9529 101.056 70.0247C100.65 70.2637 94.9002 73.8498 93.1071 74.9974C91.1945 76.2167 88.2061 78.0456 87.0944 78.6552C82.9346 80.9503 78.942 82.3967 75.4276 82.8988C73.0489 83.2335 69.8572 83.0781 67.7175 82.5282C65.9245 82.062 64.5617 81.4524 62.9002 80.3766C62.3623 80.0179 61.8961 79.7311 61.8722 79.7311C61.7765 79.7311 61.657 80.1733 61.5494 80.8667C61.4896 81.2611 61.3582 82.062 61.2625 82.6597C61.0474 83.9148 60.892 84.8711 60.7246 85.947C60.6648 86.3773 60.5334 87.2021 60.4258 87.7998C60.3301 88.3855 60.1867 89.2223 60.1269 89.6526C60.0672 90.0829 59.9237 90.9077 59.8281 91.5054C59.6488 92.5334 59.601 92.8681 59.3021 94.9122C59.2304 95.4023 59.1467 95.8805 59.1109 95.9881C59.0511 96.1554 58.9913 96.5977 58.6925 98.6776C58.6327 99.0721 58.5012 99.9089 58.3936 100.53C58.2741 101.152 58.1426 101.965 58.0948 102.324C57.796 104.344 57.7362 104.702 57.6286 105.252C57.5688 105.575 57.4613 106.244 57.3895 106.711C57.1026 108.635 56.9831 109.352 56.8277 110.153C56.7321 110.607 56.6604 111.133 56.6604 111.313C56.6604 111.492 56.6125 111.875 56.5408 112.149C56.4213 112.699 56.23 113.871 56.0507 115.078C55.8595 116.429 55.716 117.301 55.5128 118.461C55.4052 119.083 55.2737 119.919 55.2259 120.314C55.1183 121.079 55.0108 121.868 54.9151 122.489C54.8314 123.027 54.688 123.027 53.3492 122.454C53.146 122.358 52.9428 122.286 52.9069 122.286C52.8232 122.286 51.6876 121.772 50.3847 121.139C48.9861 120.457 46.9301 119.118 45.7108 118.09C44.5035 117.062 42.83 115.317 42.0171 114.217C41.8139 113.954 41.5868 113.668 41.4911 113.572C41.276 113.333 40.1404 111.576 39.6264 110.667C38.8016 109.185 37.8692 107.201 37.5225 106.149C37.403 105.79 37.2117 105.252 37.1041 104.953C36.9966 104.654 36.8651 104.224 36.8053 103.997C36.7575 103.77 36.626 103.28 36.5184 102.921C36.3272 102.252 36.3032 102.144 35.8849 99.873C35.2513 96.4662 35.0959 94.6373 35.1916 91.8043C35.2991 88.6246 35.4784 86.8913 35.9207 84.9309C36.2793 83.3172 36.3272 83.1379 36.5184 82.4804C36.626 82.1218 36.7455 81.6915 36.7814 81.5241C36.8173 81.3568 36.889 81.1655 36.9368 81.1057C36.9846 81.034 37.0563 80.8308 37.1041 80.6395C37.2356 80.0777 38.1322 78.0934 38.7777 76.9219C39.1841 76.1808 40.2958 74.5192 40.6424 74.1128C42.6267 71.8058 44.7904 70.3833 47.3365 69.7378C48.3765 69.4748 50.7911 69.4748 51.9387 69.7497C54.7239 70.3952 58.3697 72.4513 61.0832 74.9137C65.1475 78.5835 67.9685 79.8386 72.2001 79.8506C78.5236 79.8625 85.7437 76.6231 94.434 69.8932C97.4224 67.5861 98.7612 66.3429 104.356 60.7247C110.165 54.8794 110.32 54.7359 112.604 52.8233C116.477 49.56 120.218 47.3844 123.398 46.5596C124.545 46.2607 126.231 46.1053 127.522 46.189C129.506 46.3086 131.299 47.0258 132.578 48.2211C133.104 48.7232 134.12 50.1935 134.12 50.4804C134.12 50.5641 134.156 50.6836 134.204 50.7314C134.419 50.9466 134.706 52.5006 134.718 53.433C134.718 56.3377 133.08 59.1468 130.379 60.916C129.243 61.6571 129.183 61.7408 129.41 62.195L129.602 62.5536L130.594 62.4699C134.335 62.183 138.758 60.5693 142.129 58.2503C145.918 55.6324 149.588 51.5801 151.907 47.4322C152.158 46.9899 152.876 45.6989 153.019 45.424C153.15 45.1969 154.107 43.1169 154.382 42.4953C154.585 42.0052 154.609 41.9574 154.979 41.0011C155.099 40.7023 155.23 40.3556 155.278 40.2241C155.338 40.0926 155.469 39.7101 155.577 39.3874C155.697 39.0527 155.828 38.6821 155.876 38.5506C155.924 38.4191 156.115 37.8214 156.282 37.2357C156.462 36.638 156.653 36.0643 156.725 35.9447C156.784 35.8252 156.808 35.6817 156.772 35.6339C156.701 35.5024 154.908 35.4188 149.361 35.2634C144.544 35.1319 134.646 35.0243 133.941 35.096Z"/></g></svg>
+          <div class="who">
+            <span class="who__av" aria-hidden="true">GN</span>
+            <div class="who__t">
+              <span class="who__role" id="roleName"></span>
+              <span class="who__name">Gianfranco N.</span>
+            </div>
+            <button type="button" class="round" id="logout" aria-label="Cerrar sesión"></button>
+          </div>
+        </header>
+
+        <main class="page">
+          <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Inicio</h1>
+
+          <section class="today" id="today" aria-labelledby="todayK">
+            <div class="today__top">
+              <div><span class="today__k" id="todayK">Ventas de hoy</span><p class="today__d" id="todayD"></p></div>
+              <a href="#" class="today__go" id="todayGo"></a>
+            </div>
+            <div class="clock" id="clock">
+              <div class="clock__c" id="inCol"></div>
+              <div class="clock__sep"></div>
+              <div class="clock__c" id="outCol"></div>
+            </div>
+            <div class="today__state" id="todayState" hidden></div>
+          </section>
+
+          <nav class="grid" id="grid" aria-label="Accesos"></nav>
+
+          <section class="panel" id="holdPanel" aria-labelledby="holdH">
+            <div class="panel__h"><h2 id="holdH">En mi poder</h2><a href="#" data-to="/inventario/entregas">Ver todo</a></div>
+            <div id="holdList"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Navegación"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet__grab" aria-hidden="true"></div>
+      <h3 id="sheetTitle"></h3>
+      <p id="sheetText"></p>
+      <div class="sheet__actions" id="sheetActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const P = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  boxes:'<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/>',
+  waypoints:'<circle cx="12" cy="4.5" r="2.5"/><path d="m10.2 6.3-3.9 3.9"/><circle cx="4.5" cy="12" r="2.5"/><path d="M7 12h10"/><circle cx="19.5" cy="12" r="2.5"/><path d="m13.8 17.7 3.9-3.9"/><circle cx="12" cy="19.5" r="2.5"/>',
+  truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  money:'<circle cx="12" cy="12" r="9"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  tag:'<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h7v-4"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+};
+/* Iconos Lucide (la librería que ya usa la app, mismos nombres que routes.ts) */
+const N = {home:'house',receipt:'receipt-text',plus:'plus',swap:'arrow-left-right',undo:'undo-2',box:'package',boxes:'boxes',waypoints:'waypoints',truck:'truck',scan:'scan-line',chart:'chart-column',cal:'calendar-check-2',money:'badge-dollar-sign',users:'users',pin:'map-pin',tag:'tags',qr:'qr-code',out:'log-out',chev:'chevron-right'};
+/* Color fijo por acción: mismo significado en toda la app; todos con 4.5:1 o más sobre blanco */
+/* En oscuro, los mismos colores por acción pero claros, para que se lean sobre fondo oscuro */
+const COLOR_DARK = {plus:'#d9b46c',swap:'#7fa8f0',undo:'#f0a070',truck:'#c3a1f2',waypoints:'#6fcfd8',cal:'#f08cb4',boxes:'#a7a3f5',qr:'#b6bfcc',money:'#d9b46c',tag:'#e39be0',users:'#93b2f2',pin:'#f29a92',receipt:'#7fd1a1',box:'#a7a3f5',chart:'#6fcfd8'};
+const COLOR = {plus:'#15803d',swap:'#1d5fd1',undo:'#c2410c',truck:'#6d3fc8',waypoints:'#0e7490',cal:'#be185d',boxes:'#4338ca',qr:'#475569',money:'#8a5f1d',tag:'#a21caf',users:'#1e40af',pin:'#b91c1c',receipt:'#15803d',box:'#4338ca',chart:'#0e7490'};
+const ic = (k,s=22,w=2) => `<i data-lucide="${N[k]}" style="width:${s}px;height:${s}px" stroke-width="${w}" aria-hidden="true"></i>`;
+
+/* Rutas reales de la app */
+const A = {
+  newSale:{label:'Nueva venta',icon:'plus',to:'/ventas?section=nueva'},
+  exchange:{label:'Cambio',icon:'swap',to:'/ventas?section=cambio'},
+  ret:{label:'Devolución',icon:'undo',to:'/ventas?section=devolucion'},
+  entry:{label:'Agregar stock',icon:'boxes',to:'/inventario/ingresos'},
+  transfer:{label:'Traslado',icon:'waypoints',to:'/inventario/traslados'},
+  delivery:{label:'Entrega',icon:'truck',to:'/inventario/entregas'},
+  attendance:{label:'Asistencia',icon:'cal',to:'/asistencia'},
+  sales:{label:'Ventas',icon:'receipt',to:'/ventas'},
+  inventory:{label:'Inventario',short:'Stock',icon:'box',to:'/inventario'},
+  reports:{label:'Reportes',icon:'chart',to:'/reportes'},
+  sellerFinance:{label:'Finanzas',icon:'money',to:'/finanzas-colaborador'},
+  users:{label:'Usuarios',icon:'users',to:'/usuarios'},
+  locations:{label:'Ubicaciones',icon:'pin',to:'/ubicaciones'},
+  catalog:{label:'Catálogo',icon:'tag',to:'/catalogo'},
+  qrGenerator:{label:'Generar QR',icon:'qr',to:'/generador-qr'},
+  dashboard:{label:'Inicio',icon:'home',to:'/'},
+  inventoryTransfers:{label:'Traslados',icon:'waypoints',to:'/inventario/traslados'},
+  inventoryDeliveries:{label:'Entregas',icon:'truck',to:'/inventario/entregas'}
+};
+/* sidebar/dock = sidebarByRole/bottomNavByRole. grid: acciones (suposición por permisos) + módulos fuera de la barra. */
+const R = {
+  colaborador:{label:'Colaborador',stats:'own',grid:['newSale','exchange','ret','delivery','transfer','attendance'],
+    sidebar:['dashboard','attendance','sales','sellerFinance','inventory'],dock:['dashboard','sales','inventory','sellerFinance'],scan:true,hold:true},
+  cajero:{label:'Caja',stats:'own',grid:['newSale','exchange','ret'],
+    sidebar:['dashboard','attendance','sales'],dock:['dashboard','sales','attendance'],scan:false,hold:false},
+  almacen:{label:'Almacén',stats:null,grid:['entry','transfer','delivery','qrGenerator','attendance'],
+    sidebar:['dashboard','attendance','inventory','qrGenerator'],dock:['dashboard','inventory','inventoryTransfers','inventoryDeliveries'],scan:true,hold:true},
+  admin:{label:'Administrador general',stats:'admin',grid:['newSale','entry','transfer','delivery','exchange','attendance','sellerFinance','catalog','users','locations','qrGenerator'],
+    sidebar:['dashboard','attendance','users','locations','sales','reports','sellerFinance','catalog','inventory','qrGenerator'],dock:['dashboard','sales','inventory','reports'],scan:true,hold:true}
+};
+const HOLD0 = [
+  {id:1,code:'[CÓDIGO]',product:'[Modelo] · [Color]',size:'39',meta:'Hoy 10:42 · [Tienda]'},
+  {id:2,code:'[CÓDIGO]',product:'[Modelo] · [Color]',size:'41',meta:'Ayer 18:05 · [Tienda]'}
+];
+/* Tarjeta de ventas. Cifras de ejemplo.
+   admin: dinero (SalesReportSummary: total_vendido, ganancia_total). Solo admin ve montos.
+   own: solo cantidades, sin dinero (ventas del día e items_vendidos del usuario).
+   null: el rol no tiene módulo de ventas, la tarjeta no se muestra. */
+const STATS = {
+  admin:{go:['Reportes','/reportes']},
+  own:{go:['Ver ventas','/ventas']}
+};
+/* Escenarios (normal, montos grandes, sin ventas) y formato real: soles con Intl y plurales correctos */
+const SCN = {ok:{total:1240, gan:386, ventas:6, pares:8}, big:{total:124560.5, gan:38612.9, ventas:128, pares:1}, empty:{total:0, gan:0, ventas:0, pares:0}};
+const money = new Intl.NumberFormat('es-PE', {style:'currency', currency:'PEN'});
+const num = new Intl.NumberFormat('es-PE');
+const one = n => new Intl.PluralRules('es-PE').select(n) === 'one';
+let dataMode = 'ok';
+function fit(){
+  const els = [...document.querySelectorAll('.clock__t')];
+  let min = Infinity;
+  els.forEach(el => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 14){ fs -= 1; el.style.fontSize = fs + 'px'; }
+    min = Math.min(min, fs);
+  });
+  els.forEach(el => { el.style.fontSize = min + 'px'; });   /* las dos cifras con el mismo tamaño */
+}
+
+const $ = id => document.getElementById(id);
+const lnk = (to, cls, inner, extra='') => `<a href="#" class="${cls}" data-to="${to}" ${extra}>${inner}</a>`;
+let role = 'colaborador', holdMode = 'items', hold = HOLD0.slice();
+
+function render(){
+  const r = R[role];
+  $('roleName').textContent = r.label;
+  $('logout').innerHTML = ic('out',20,2);
+  const s = STATS[r.stats];
+  $('today').hidden = !s;
+  if (s){
+    const d = SCN[dataMode] || SCN.ok, admin = r.stats === 'admin';
+    const col = (l, v) => `<span class="clock__l">${l}</span><span class="clock__t">${v}</span>`;
+    const st = $('todayState');
+    $('todayGo').textContent = s.go[0]; $('todayGo').dataset.to = s.go[1];
+    $('today').setAttribute('aria-busy', dataMode === 'loading');
+    $('clock').hidden = dataMode === 'error' || dataMode === 'empty';
+    st.hidden = !$('clock').hidden;
+    if (dataMode === 'loading'){
+      const sk = `<span class="sk" style="width:60px;height:10px"></span><span class="sk" style="width:96px;height:22px;margin-top:6px"></span>`;
+      $('inCol').innerHTML = sk; $('outCol').innerHTML = sk;
+    } else if (dataMode === 'error'){
+      st.setAttribute('role', 'alert');
+      st.innerHTML = `<div><b>No se pudieron cargar</b>Revisa tu conexión.</div><button type="button" class="today__retry" data-retry>Reintentar</button>`;
+    } else if (dataMode === 'empty'){
+      st.removeAttribute('role');
+      st.innerHTML = `<div><b>Aún no hay ventas hoy</b>Aparecerán aquí con la primera venta.</div>`;
+    } else if (admin){
+      $('inCol').innerHTML = col('Venta total', money.format(d.total)); $('outCol').innerHTML = col('Ganancia neta', money.format(d.gan));
+    } else {
+      $('inCol').innerHTML = col(one(d.ventas) ? 'Venta' : 'Ventas', num.format(d.ventas));
+      $('outCol').innerHTML = col(one(d.pares) ? 'Par vendido' : 'Pares vendidos', num.format(d.pares));
+    }
+  }
+
+  $('grid').innerHTML = r.grid.map((k,i) =>
+    lnk(A[k].to, `tile ${i===0?'tile--main':''}`, `<span class="tile__i" style="--c:${(theme === "dark" ? COLOR_DARK : COLOR)[A[k].icon]}">${ic(A[k].icon,26,2)}</span>${A[k].label}`)).join('');
+
+  const items = holdMode === 'items' ? hold : [];
+  $('holdPanel').hidden = !r.hold || !items.length;          /* igual que hoy: hideWhenEmpty */
+  $('holdList').innerHTML = items.map(h => `
+    <div class="item">
+      <span class="size" aria-label="Talla ${h.size}">${h.size}</span>
+      <span class="item__t"><strong>${h.product}</strong><span>${h.meta} · ${h.code}</span></span>
+      <button type="button" class="back" data-return="${h.id}">Devolver</button>
+    </div>`).join('');
+
+  $('side').innerHTML = r.sidebar.map((k,i) =>
+    lnk(A[k].to,`side ${i===0?'is-on':''}`,`${ic(A[k].icon,18)}${A[k].label}`, i===0?'aria-current="page"':'')).join('');
+
+  const tabs = r.dock.map((k,i) =>
+    lnk(A[k].to,`tab ${i===0?'is-on':''}`,`${ic(A[k].icon,23,i===0?2.3:1.9)}${A[k].short||A[k].label}`, i===0?'aria-current="page"':''));
+  if (r.scan) tabs.splice(2, 0, `<button type="button" class="scan" data-to="/scan (abre la cámara)"><span class="scan__b">${ic('scan',27,2.1)}</span>Escanear</button>`);
+  $('nav').innerHTML = tabs.join('');
+  window.lucide && lucide.createIcons();
+  fit();
+}
+const f = new Intl.DateTimeFormat('es-PE',{weekday:'short',day:'numeric',month:'long'}).format(new Date());
+$('todayD').textContent = (f.charAt(0).toUpperCase() + f.slice(1)).replace('.', '');
+
+/* Aviso */
+let tt;
+function say(html){ const t = $('toast'); t.innerHTML = html; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 1700); }
+
+/* Hoja con resorte (amortiguamiento 1.0), arrastre 1:1 */
+const sheet = $('sheet'), scrim = $('scrim'), app = $('app');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let y = 0, v = 0, target = 0, raf = 0, hidden = 600, opener = null, current = [];
+const K = Math.pow(2*Math.PI/.35, 2), C = 4*Math.PI/.35;
+function paint(){ sheet.style.transform = `translateY(${y}px)`; scrim.style.opacity = (1 - Math.min(Math.max(y / hidden, 0), 1)) * .35; }
+function springTo(to, velocity, done){
+  cancelAnimationFrame(raf); target = to; v = velocity;
+  if (reduce){ y = to; v = 0; paint(); done && done(); return; }
+  let last = performance.now();
+  const step = now => {
+    let left = Math.min((now - last) / 1000, .25); last = now;
+    while (left > 0){ const dt = Math.min(left, 1/240); left -= dt; v += (-K * (y - target) - C * v) * dt; y += v * dt; }
+    paint();
+    if (Math.abs(v) < 2 && Math.abs(y - target) < .5){ y = target; v = 0; paint(); done && done(); return; }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+function openSheet({title, text, actions}, from){
+  opener = from; current = actions;
+  $('sheetTitle').textContent = title; $('sheetText').textContent = text;
+  $('sheetActions').innerHTML = actions.map((a,i) => `<button type="button" class="sheet__btn ${a.cls||''}" data-i="${i}">${a.label}</button>`).join('');
+  sheet.style.visibility = 'visible'; scrim.style.pointerEvents = 'auto';
+  hidden = sheet.offsetHeight + 40;
+  if (!app.classList.contains('sheet-open')){ y = hidden; v = 0; paint(); }
+  app.classList.add('sheet-open'); springTo(0, v);
+  sheet.querySelector('.sheet__btn').focus({preventScroll:true});
+}
+function closeSheet(){
+  app.classList.remove('sheet-open'); scrim.style.pointerEvents = 'none';
+  springTo(hidden, v, () => { sheet.style.visibility = 'hidden'; });
+  opener && opener.focus({preventScroll:true});
+}
+$('sheetActions').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = current[+b.dataset.i]; closeSheet(); a.run && a.run(); });
+scrim.addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.classList.contains('sheet-open')) closeSheet(); });
+let drag = null;
+sheet.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; cancelAnimationFrame(raf); sheet.setPointerCapture(e.pointerId); drag = {start:e.clientY - y, hist:[{y, t:performance.now()}]}; });
+sheet.addEventListener('pointermove', e => { if (!drag) return; let ny = e.clientY - drag.start; if (ny < 0) ny = (ny * 33) / (60 + .55 * Math.abs(ny)); y = ny; paint(); drag.hist.push({y, t:performance.now()}); if (drag.hist.length > 5) drag.hist.shift(); });
+const endDrag = () => { if (!drag) return; const h = drag.hist, a = h[0], b = h[h.length-1]; const vel = b.t > a.t ? (b.y - a.y) / ((b.t - a.t) / 1000) : 0; drag = null; v = vel; if (y + (vel/1000) * .998 / .002 > hidden * .5) closeSheet(); else springTo(0, vel); };
+sheet.addEventListener('pointerup', endDrag); sheet.addEventListener('pointercancel', endDrag);
+
+/* Acciones */
+$('logout').addEventListener('click', e => openSheet({
+  title:'Cerrar sesión', text:'Vas a salir de la cuenta actual.',
+  actions:[{label:'Salir', cls:'sheet__btn--danger', run:() => say('Cierra la sesión y vuelve a <code>/login</code>')},{label:'Cancelar'}]
+}, e.currentTarget));
+app.addEventListener('click', e => {
+  const ret = e.target.closest('[data-return]');
+  if (ret){
+    const id = +ret.dataset.return;
+    openSheet({ title:'Devolver entrega', text:'Se registrará una devolución para [CÓDIGO].',
+      actions:[{label:'Registrar devolución', cls:'sheet__btn--main', run:() => { hold = hold.filter(h => h.id !== id); render(); say('Entrega devuelta'); }},{label:'Cancelar'}] }, ret);
+    return;
+  }
+  const el = e.target.closest('[data-to]');
+  if (el){
+    e.preventDefault();
+    const sub = {'/ventas?section=nueva':'venta', '/scan (abre la cámara)':'scan'}[el.dataset.to];
+    if (sub && parent !== window){ parent.postMessage({kabutt:1, go:sub}, '*'); return; }
+    /* Maqueta conectada: lo que va a Ventas abre ventas.html (misma sección que en la app: /ventas?section=...) */
+    const m = el.dataset.to.match(/^\/ventas(?:\?section=(\w+))?$/);
+    if (m && parent !== window){ parent.postMessage({kabutt:1, go:'ventas', section:m[1] || 'resumen'}, '*'); return; }
+    if (m){
+      const url = new URL(`ventas.html?section=${m[1] || 'resumen'}&role=${role}&theme=${theme}`, document.baseURI).href;
+      (document.body.classList.contains('is-embed') ? window.top : window).location.href = url;
+      return;
+    }
+    say(`Abre <code>${el.dataset.to}</code>`);
+  }
+});
+document.addEventListener('touchstart', () => {}, {passive:true});
+
+function group(id, fn){
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); });
+}
+group('gRole', v => { role = v; render(); });
+group('gHold', v => { holdMode = v; hold = HOLD0.slice(); render(); });
+group('gView', v => { $('stage').dataset.view = v; });
+/* Parámetros de la maqueta completa: ?embed=1&theme=dark&role=admin */
+const QS = new URLSearchParams(location.search || (window.frameElement && window.frameElement.dataset.qs) || '');
+var theme = QS.get('theme') === 'dark' ? 'dark' : 'light';
+if (QS.get('embed')){
+  document.body.classList.add('is-embed');
+  /* fondo transparente dentro de la maqueta completa (si no, el navegador pinta blanco) */
+  document.documentElement.style.background = 'transparent';
+  document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+}
+if (theme === 'dark') $('app').dataset.theme = 'dark';
+if (R[QS.get('role')]) role = QS.get('role');
+document.querySelectorAll('#gRole button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === role));
+if (['ok','big','loading','empty','error'].includes(QS.get('data'))) dataMode = QS.get('data');
+/* Volver a ajustar las cifras cuando la letra termina de cargar o cambia el ancho */
+document.fonts && document.fonts.ready.then(fit);
+window.addEventListener('load', fit);
+window.addEventListener('resize', fit);
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-retry]')) return;
+  dataMode = 'loading'; render(); setTimeout(() => { dataMode = 'ok'; render(); }, 900);
+});
+render();
+<\/script>
+</body>
+</html>
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const ic = (n,s=20) => `<i data-lucide="${n}" style="width:${s}px;height:${s}px"></i>`;
+const draw = () => window.lucide && lucide.createIcons({attrs:{'aria-hidden':'true'}});
+
+/* Rutas reales (routes.ts) */
+const NAV = {
+  admin:[['Inicio','house','/'],['Asistencia','calendar-check-2','/asistencia'],['Usuarios','users','/usuarios'],['Ubicaciones','map-pin','/ubicaciones'],['Ventas','receipt-text','/ventas'],['Reportes','chart-column','/reportes'],['Finanzas','badge-dollar-sign','/finanzas-colaborador'],['Catálogo','tags','/catalogo'],['Inventario','package','/inventario'],['Generador QR','qr-code','/generador-qr']],
+  colaborador:[['Inicio','house','/'],['Asistencia','calendar-check-2','/asistencia'],['Ventas','receipt-text','/ventas'],['Finanzas','badge-dollar-sign','/finanzas-colaborador'],['Inventario','package','/inventario']]
+};
+/* Colores por acción: claros sobre fondo oscuro, oscuros sobre fondo claro (mismos que el celular) */
+const TONE = {light:{'#d9b46c':'#8a5f1d','#7fa8f0':'#1d5fd1','#f0a070':'#c2410c','#a7a3f5':'#4338ca','#6fcfd8':'#0e7490','#c3a1f2':'#6d3fc8','#f08cb4':'#be185d','#b6bfcc':'#475569'}};
+const tone = c => theme === 'light' ? TONE.light[c] || c : c;
+const ACC = {
+  admin:[['Nueva venta','plus','#d9b46c','/ventas?section=nueva',1],['Cambio','arrow-left-right','#7fa8f0','/ventas?section=cambio'],['Devolución','undo-2','#f0a070','/ventas?section=devolucion'],['Agregar stock','boxes','#a7a3f5','/inventario/ingresos'],['Traslado','waypoints','#6fcfd8','/inventario/traslados'],['Entrega','truck','#c3a1f2','/inventario/entregas'],['Asistencia','calendar-check-2','#f08cb4','/asistencia'],['Generar QR','qr-code','#b6bfcc','/generador-qr']],
+  colaborador:[['Nueva venta','plus','#d9b46c','/ventas?section=nueva',1],['Cambio','arrow-left-right','#7fa8f0','/ventas?section=cambio'],['Devolución','undo-2','#f0a070','/ventas?section=devolucion'],['Entrega','truck','#c3a1f2','/inventario/entregas'],['Traslado','waypoints','#6fcfd8','/inventario/traslados'],['Asistencia','calendar-check-2','#f08cb4','/asistencia']]
+};
+/* Ejemplo. Admin: total_vendido por día (SalesReportSummary). Colaborador: sus pares vendidos, sin dinero. */
+const DAYS = ['Vie','Sáb','Dom','Lun','Mar','Mié','Jue'];
+/* Formato real: soles con Intl (S/ 1,240.00) y plurales con Intl.PluralRules ("1 par", "8 pares") */
+const money = new Intl.NumberFormat('es-PE', {style:'currency', currency:'PEN'});
+const num = new Intl.NumberFormat('es-PE');
+const plural = (n, one, many) => `${num.format(n)} ${new Intl.PluralRules('es-PE').select(n) === 'one' ? one : many}`;
+const axis = v => v >= 1000 ? num.format(Math.round(v / 100) / 10) + 'k' : num.format(v);
+
+/* Escenarios de la maqueta: normal, montos grandes (campaña), sin ventas hoy */
+const SCN = {
+  ok:   {k:1,   ventas:6,   pares:8,  total:1240,     gan:386,     cambios:1,  dev:0},
+  big:  {k:100, ventas:128, pares:1,  total:124560.5, gan:38612.9, cambios:12, dev:3},
+  empty:{k:1,   ventas:0,   pares:0,  total:0,        gan:0,       cambios:0,  dev:0}
+};
+const BASE = {admin:[820,1460,1910,640,980,1120,1240], colaborador:[3,6,9,2,4,5,8]};
+let dataMode = 'ok', tableOn = false;
+function getData(){
+  const s = SCN[dataMode] || SCN.ok, admin = role === 'admin';
+  const vals = BASE[role].map((v, i) => i === 6 ? (admin ? s.total : s.pares) : v * (admin ? s.k : (dataMode === 'big' ? 14 : 1)));
+  return {
+    s, vals,
+    title: admin ? 'Ventas de los últimos 7 días' : 'Tus pares vendidos, 7 días',
+    sub: admin ? 'Total vendido por día, en soles' : 'Pares por día',
+    fmt: admin ? (v => money.format(v)) : (v => plural(v, 'par', 'pares')),
+    chip: s.ventas ? `${plural(s.ventas, 'venta', 'ventas')} · ${plural(s.pares, 'par', 'pares')}` : 'Sin ventas hoy',
+    lead: admin ? 'Así va la tienda hoy.' : 'Así van tus ventas hoy.',
+    go: vt.on || !admin ? [vt.on ? 'Ver ventas' : 'Ver mis ventas','receipt-text','/ventas'] : ['Ver reportes','chart-column','/reportes']
+  };
+}
+let role = 'admin', theme = 'dark', view = 'laptop';
+/* Modo vitrina (?vitrina=1, ver vitrina.js): solo módulos construidos, sin marca KABUTT, sin controles de maqueta */
+const vt = window.VT || {on:false};
+const vtq = () => vt.on ? `&vitrina=1${vt.color ? '&color=' + encodeURIComponent(vt.color) : ''}&nombre=${encodeURIComponent(vt.nombre)}` : '';
+const NAV_VT = [['Inicio','house','/'],['Nueva venta','plus','/ventas?section=nueva'],['Escanear','scan-line','/scan (abre la cámara)'],['Ventas','receipt-text','/ventas'],['Cambio','arrow-left-right','/ventas?section=cambio']];
+const ACC_VT = [['Nueva venta','plus','var(--gold-text)','/ventas?section=nueva',1],['Escanear','scan-line','#6fcfd8','/scan (abre la cámara)'],['Ventas','receipt-text','#a7a3f5','/ventas'],['Cambio','arrow-left-right','#7fa8f0','/ventas?section=cambio']];
+/* Pantalla abierta: inicio (este archivo) o una maqueta que se carga en la columna principal (laptop/tablet) o en el celular */
+let page = 'inicio';
+const PAGES = {venta:['nueva-venta-c.html','Ventas','Nueva venta'], scan:['escanear.html','','Escanear'], ventas:['ventas.html','','Ventas','ventas-escritorio.html'], cambio:['cambio.html','Ventas','Cambio']};   /* [celular, ruta, título, laptop/tablet si es otro archivo] */
+const keyOf = phone => { const p = PAGES[page]; return `${phone ? p[0] : p[3] || p[0]}?embed=${phone ? 'phone' : 'desk'}` + (page === 'ventas' ? `&role=${role}&data=${dataMode}` : '') + (page === 'cambio' ? `&role=${role}${codigo ? '&codigo=' + encodeURIComponent(codigo) : ''}` : ''); };
+let sec = 'resumen', codigo = '';   /* codigo: par vendido que llega cargado al Cambio (desde Escanear o Ventas) */
+const onNav = () => (vt.on ? {inicio:'Inicio', venta:'Nueva venta', scan:'Escanear', ventas:'Ventas', cambio:'Cambio'} : {inicio:'Inicio', venta:'Ventas', ventas:'Ventas', cambio:'Ventas'})[page];
+
+function chart(d){
+  const el = $('chart'), W = el.clientWidth || 700, H = 260, pl = 54, pr = 10, pt = 14, pb = 28;
+  const max = Math.max(...d.vals, 1) * 1.15, n = d.vals.length;
+  const x = i => pl + i * (W - pl - pr) / (n - 1), y = v => pt + (H - pt - pb) * (1 - v / max);
+  const step = role === 'admin' ? (max > 20000 ? 1000 : 100) : 1;
+  const ticks = [0, .25, .5, .75, 1].map(t => Math.round(max * t / step) * step);
+  const pts = d.vals.map((v,i) => [x(i), y(v)]);
+  const path = pts.map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.title}: ${d.vals.map((v,i)=>DAYS[i]+' '+d.fmt(v)).join(', ')}">
+    <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--series)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--series)" stop-opacity="0"/></linearGradient></defs>
+    <g class="grid">${ticks.map(t => `<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>
+    <g class="axis">${ticks.map(t => `<text x="${pl-10}" y="${y(t)+4}" text-anchor="end">${axis(t)}</text>`).join('')}
+      ${DAYS.map((dd,i) => `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${dd}</text>`).join('')}</g>
+    <path class="area" d="${path} L${x(n-1)} ${H-pb} L${x(0)} ${H-pb} Z"/>
+    <path class="line" d="${path}"/>
+    <line class="xh" id="xh" y1="${pt}" y2="${H-pb}" x1="-9" x2="-9"/>
+    <circle class="dot" cx="${pts[n-1][0]}" cy="${pts[n-1][1]}" r="5"/>
+    <circle class="dot" id="hov" r="5" cx="0" cy="0" opacity="0"/>
+  </svg>`);
+  const svg = el.querySelector('svg'), tip = $('tip');
+  svg.onpointermove = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - pl) / ((W - pl - pr) / (n - 1)))));
+    $('xh').setAttribute('x1', x(i)); $('xh').setAttribute('x2', x(i));
+    $('hov').setAttribute('cx', x(i)); $('hov').setAttribute('cy', y(d.vals[i])); $('hov').setAttribute('opacity', 1);
+    tip.style.left = (x(i) / W * 100) + '%'; tip.style.top = (y(d.vals[i]) / H * 100) + '%';
+    tip.innerHTML = `${DAYS[i]}${i===n-1?' (hoy)':''}<b>${d.fmt(d.vals[i])}</b>`; tip.style.opacity = 1;
+  };
+  svg.onpointerleave = () => { tip.style.opacity = 0; $('xh').setAttribute('x1',-9); $('xh').setAttribute('x2',-9); $('hov').setAttribute('opacity',0); };
+}
+
+const ERR = `<div class="state" role="alert">${'<i data-lucide="circle-alert" style="width:26px;height:26px"></i>'}<b>No se pudieron cargar las ventas</b>Revisa tu conexión e inténtalo de nuevo.<button type="button" class="btn btn--ghost" data-retry>Reintentar</button></div>`;
+
+function gauge(d){
+  const s = d.s;
+  if (dataMode === 'loading'){
+    $('gPanel').innerHTML = `<div class="gp-h"><h2 id="gT">${role === 'admin' ? 'Margen de hoy' : 'Tu día'}</h2></div>
+      <div class="skel-gauge" aria-hidden="true"><span class="sk" style="width:200px;height:100px;border-radius:100px 100px 12px 12px"></span><span class="sk" style="width:90px;height:22px"></span></div>
+      <div class="stats" aria-hidden="true"><div><span class="sk" style="height:10px;width:60%"></span></div><div><span class="sk" style="height:10px;width:60%"></span></div><div><span class="sk" style="height:10px;width:40%"></span></div></div>`;
+    return;
+  }
+  /* El error se explica una sola vez (en el gráfico); aquí solo se indica que no hay datos, sin repetir el mensaje */
+  if (dataMode === 'error'){ $('gPanel').innerHTML = `<div class="gp-h"><h2 id="gT">${role === 'admin' ? 'Margen de hoy' : 'Tu día'}</h2></div><div class="state" style="min-height:180px">Sin datos por ahora.</div>`; return; }
+  if (role !== 'admin'){
+    $('gPanel').innerHTML = `<div class="gp-h"><h2 id="gT">Tu día</h2><p class="panel__sub">Ventas registradas por ti hoy</p></div>
+      <div class="big"><b>${num.format(s.pares)}</b><span>${new Intl.PluralRules('es-PE').select(s.pares) === 'one' ? 'par vendido' : 'pares vendidos'}</span></div>
+      <div class="stats"><div><span>Ventas</span><b>${num.format(s.ventas)}</b></div><div><span>Cambios</span><b>${num.format(s.cambios)}</b></div><div><span>Devoluciones</span><b>${num.format(s.dev)}</b></div></div>`;
+    return;
+  }
+  /* Sin ventas no hay margen (dividir entre 0): se dice en palabras, no se dibuja un 0% engañoso */
+  if (!s.total){
+    $('gPanel').innerHTML = `<div class="gp-h"><h2 id="gT">Margen de hoy</h2><p class="panel__sub">Ganancia neta sobre lo vendido</p></div>
+      <div class="state" style="min-height:180px"><b>Aún no hay ventas hoy</b>El margen aparecerá con la primera venta.</div>`;
+    return;
+  }
+  const pct = Math.round(s.gan / s.total * 1000) / 10, R = 96, cx = 120, cy = 124;
+  const pt = a => [cx + R * Math.cos(a), cy - R * Math.sin(a)];
+  const [sx,sy] = pt(Math.PI), [ex,ey] = pt(0), [mx,my] = pt(Math.PI * (1 - pct / 100));
+  $('gPanel').innerHTML = `<div class="gp-h" style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <div><h2 id="gT">Margen de hoy</h2><p class="panel__sub">Ganancia neta sobre lo vendido</p></div><span class="tag">● Normal</span></div>
+    <div class="gauge"><svg viewBox="0 0 240 140" role="img" aria-label="Margen de hoy ${num.format(pct)}%">
+      <path d="M${sx} ${sy} A${R} ${R} 0 0 1 ${ex} ${ey}" fill="none" style="stroke:var(--track)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M${sx} ${sy} A${R} ${R} 0 0 1 ${mx.toFixed(1)} ${my.toFixed(1)}" fill="none" style="stroke:var(--series)" stroke-width="16" stroke-linecap="round"/>
+    </svg><div class="gauge__v"><b>${num.format(pct)}%</b><span>de margen</span></div></div>
+    <div class="stats"><div><span>Venta total</span><b>${money.format(s.total)}</b></div><div><span>Ganancia neta</span><b>${money.format(s.gan)}</b></div><div><span>Pares</span><b>${num.format(s.pares)}</b></div></div>`;
+}
+
+function table(d){
+  $('chart').querySelector('svg')?.remove();
+  $('chart').querySelector('.tbl')?.remove();
+  $('chart').insertAdjacentHTML('afterbegin', `<table class="tbl"><caption class="sr">${d.title}</caption>
+    <thead><tr><th scope="col">Día</th><th scope="col">${role === 'admin' ? 'Total vendido' : 'Pares'}</th></tr></thead>
+    <tbody>${d.vals.map((v,i) => `<tr class="${i === 6 ? 'is-today' : ''}"><td>${DAYS[i]}${i === 6 ? ' (hoy)' : ''}</td><td>${d.fmt(v)}</td></tr>`).join('')}</tbody></table>`);
+}
+
+/* Achica la letra de una cifra hasta que entre en su espacio (nunca la parte ni la corta) */
+function fit(sel){
+  const els = [...document.querySelectorAll(sel)];
+  let min = Infinity;
+  els.forEach(el => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 11){ fs -= 1; el.style.fontSize = fs + 'px'; }
+    min = Math.min(min, fs);
+  });
+  els.forEach(el => { el.style.fontSize = min + 'px'; });   /* todas las cifras de la fila con el mismo tamaño */
+}
+
+function render(){
+  const d = getData();
+  $('meRole').textContent = role === 'admin' ? 'Administrador general' : 'Colaborador';
+  $('lead').textContent = d.lead;
+  $('chartT').textContent = d.title; $('chartS').textContent = d.sub;
+  $('chipToday').textContent = dataMode === 'loading' || dataMode === 'error' ? 'Hoy' : d.chip;
+  $('tblBtn').hidden = dataMode === 'loading' || dataMode === 'error';
+  $('tblBtn').setAttribute('aria-pressed', tableOn); $('tblBtn').textContent = tableOn ? 'Ver gráfico' : 'Ver tabla';
+  $('headGo').dataset.to = d.go[2]; $('headGo').innerHTML = ic(d.go[1],16) + d.go[0];
+  $('nav').innerHTML = (vt.on ? NAV_VT : NAV[role]).map(([l,i,to],k) => `<a href="#" class="item ${l===onNav()?'is-on':''}" data-to="${to}" ${l===onNav()?'aria-current="page"':''} aria-label="${l}">${ic(i,19)}<span>${l}</span></a>`).join('') ;
+  $('strip').innerHTML = (vt.on ? ACC_VT : ACC[role]).map(([l,i,c,to,main]) => `<a href="#" class="acc ${main?'acc--main':''}" style="--c:${tone(c)}" data-to="${to}">${ic(i,24)}${l}</a>`).join('');
+  gauge(d);
+  const ch = $('chart');
+  ch.querySelectorAll('svg,.tbl,.state,.skel').forEach(e => e.remove());
+  ch.setAttribute('aria-busy', dataMode === 'loading');
+  if (dataMode === 'loading') ch.insertAdjacentHTML('afterbegin', `<div class="skel" aria-hidden="true">${[45,70,90,35,55,62,68].map(v => `<span class="sk" style="height:${v}%"></span>`).join('')}</div><span class="sr" role="status">Cargando ventas…</span>`);
+  else if (dataMode === 'error') ch.insertAdjacentHTML('afterbegin', ERR);
+  else if (tableOn) table(d);
+  else chart(d);
+  draw(); fit('.stats b'); fit('.gauge__v b');
+}
+
+const f = new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+$('today').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+
+let tt;
+function say(h){ const t = $('toast'); t.innerHTML = h; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 1800); }
+const ROUTE = {'/':'inicio', '/ventas?section=nueva':'venta', '/scan (abre la cámara)':'scan'};
+$('app').addEventListener('click', e => {
+  const el = e.target.closest('[data-to]'); if (!el) return;
+  e.preventDefault();
+  const v = el.dataset.to.match(/^\/ventas(?:\?section=(\w+))?$/);
+  if (ROUTE[el.dataset.to]) go(ROUTE[el.dataset.to]);
+  else if (v) go(v[1] === 'cambio' ? 'cambio' : 'ventas', v[1]);
+  else say(`Abre <code>${el.dataset.to}</code>`);
+});
+function chrome(){
+  const p = PAGES[page];
+  $('crumb').innerHTML = (vt.on ? '<span data-vt-crumb></span>' : 'KABUTT') + ` ${ic('chevron-right',14)} ` + (p ? `${p[1] ? p[1] + ' ' + ic('chevron-right',14) + ' ' : ''}<b>${p[2]}</b>` : '<b>Inicio</b>');
+  if (vt.on) vt.brand();
+  $('main').classList.toggle('is-sub', !!p);
+  $('newBtn').hidden = page === 'venta';
+  $('scanBtn').setAttribute('aria-pressed', page === 'scan');
+}
+function syncFrames(){
+  const p = PAGES[page];
+  if (!p){ if (view === 'movil') syncPhone(); return; }
+  const phone = view === 'movil', el = phone ? $('phone') : $('frame'), key = keyOf(phone);
+  if (el.dataset.u === key) return;
+  el.dataset.u = key; delete el.dataset.qs; delete el.dataset.key; el.removeAttribute('srcdoc');
+  el.src = `${key}&tema=${theme}&theme=${theme}${page === 'ventas' ? `&section=${sec}` : ''}${vtq()}&v=20261117e`;   /* v: evita que el navegador use una copia vieja */
+}
+function go(p, s, c){ page = p; sec = s || 'resumen'; codigo = c || ''; $('frame').dataset.u = ''; $('phone').dataset.u = ''; chrome(); render(); syncFrames(); }
+/* Avisos desde la maqueta abierta: cambió de pantalla (Escanear → Vender) o pide ir a otra */
+/* Vitrina: la página de planes manda color, nombre, tema, vista y módulo (solo desde la ventana que la contiene) */
+const MOD = {inicio:'inicio', 'nueva-venta':'venta', venta:'venta', escanear:'scan', scan:'scan', ventas:'ventas', cambio:'cambio'};
+const VISTA = {celular:'movil', movil:'movil', tablet:'tablet', tabletv:'tabletv', laptop:'laptop'};
+const TEMA = {claro:'light', oscuro:'dark', light:'light', dark:'dark'};
+const setTema = t => { if (TEMA[t] && TEMA[t] !== theme) document.querySelector(`#gTheme [data-v="${TEMA[t]}"]`)?.click(); };
+const setVista = v => { if (VISTA[v] && VISTA[v] !== view) document.querySelector(`#gView [data-v="${VISTA[v]}"]`)?.click(); };
+function vtMsg(d){
+  if (d.type === 'misidev-color'){ if (vt.setColor(d.color)) [$('frame'), $('phone')].forEach(f => f.contentWindow && f.contentWindow.postMessage({type:'misidev-color', color:d.color}, '*')); }
+  else if (d.type === 'misidev-nombre') vt.setNombre(d.nombre);
+  else if (d.type === 'misidev-theme') setTema(d.tema);
+  else if (d.type === 'misidev-go'){ setVista(d.vista); if (MOD[d.pagina]) go(MOD[d.pagina]); }
+}
+addEventListener('message', e => {
+  if (location.origin !== 'null' && e.origin !== location.origin) return;
+  const d = e.data;
+  if (vt.on && d && typeof d.type === 'string' && d.type.startsWith('misidev-')){ if (e.source === parent) vtMsg(d); return; }
+  if (!d || !d.kabutt) return;
+  if (d.go){ go(d.go === 'ventas' && d.section === 'cambio' ? 'cambio' : d.go, d.section, d.codigo); return; }
+  if (d.page && e.source) e.source.postMessage({kabutt:1, theme}, '*');   /* la pantalla recién cargada recibe el tema actual (por si cambió mientras cargaba) */
+  if (d.page && PAGES[d.page] && d.page !== page){
+    page = d.page;
+    (view === 'movil' ? $('phone') : $('frame')).dataset.u = keyOf(view === 'movil');
+    chrome(); render();
+  }
+});
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') say(`Busca “${e.target.value}” en <code>/inventario</code>`); });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); $('q').focus(); } });
+
+const setFold = on => { $('app').classList.toggle('is-folded', on); $('fold').setAttribute('aria-label', on ? 'Abrir menú' : 'Plegar menú');
+  document.querySelectorAll('#gFold button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'fold') === on)); setTimeout(() => { render(); }, 230); };
+$('fold').onclick = () => setFold(!$('app').classList.contains('is-folded'));
+
+function group(id, fn){ $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }); }
+group('gRole', v => { role = v; render(); syncFrames(); });
+group('gData', v => { dataMode = v; render(); syncFrames(); });
+$('tblBtn').addEventListener('click', () => { tableOn = !tableOn; render(); });
+/* Reintentar: muestra "cargando" un momento y vuelve con datos (en la app: vuelve a pedir los datos) */
+$('app').addEventListener('click', e => {
+  if (!e.target.closest('[data-retry]')) return;
+  const set = v => { dataMode = v; document.querySelectorAll('#gData button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); render(); };
+  set('loading'); setTimeout(() => set('ok'), 900);
+});
+group('gFold', v => setFold(v === 'fold'));
+group('gView', v => { view = v; $('stage').dataset.view = v; if (v !== 'movil') setFold(v !== 'laptop'); syncFrames(); });
+group('gTheme', v => { theme = v; $('app').dataset.theme = v; document.documentElement.style.colorScheme = v;
+  document.querySelector('meta[name=theme-color]').content = v === 'light' ? '#eef0f3' : '#151412';
+  [$('frame'), $('phone')].forEach(f => f.contentWindow && f.contentWindow.postMessage({kabutt:1, theme:v}, '*'));
+  render(); if (view === 'movil') syncPhone(); });
+window.addEventListener('resize', () => { if (!tableOn && dataMode !== 'loading' && dataMode !== 'error') chart(getData()); fit('.stats b'); });
+/* Etiqueta del menú plegado. Reglas de emil-design-eng:
+   - la primera espera 400ms (evita que salga al cruzar el menú sin querer);
+   - mientras recorres el menú, las siguientes salen al instante y sin animación;
+   - con teclado (Tab) sale enseguida; Escape la cierra. */
+const tip = $('navtip');
+let openTimer = 0, coolTimer = 0, warm = false;
+function placeTip(el, instant){
+  const a = $('app').getBoundingClientRect(), r = el.getBoundingClientRect();
+  tip.textContent = el.getAttribute('aria-label');
+  tip.style.left = (r.right - a.left + 12) + 'px'; tip.style.top = (r.top - a.top + r.height / 2) + 'px';
+  tip.toggleAttribute('data-instant', instant);
+  tip.classList.add('is-on'); warm = true;
+}
+function showTip(el, now){
+  if (!$('app').classList.contains('is-folded')) return;
+  clearTimeout(openTimer); clearTimeout(coolTimer);
+  if (warm) placeTip(el, true);
+  else placeTip(el, false);
+}
+function hideTip(){
+  clearTimeout(openTimer);
+  tip.removeAttribute('data-instant'); tip.classList.remove('is-on');
+  coolTimer = setTimeout(() => { warm = false; }, 300);
+}
+$('nav').addEventListener('pointerover', e => { const it = e.target.closest('.item'); if (it) showTip(it, false); });
+$('nav').addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest('.item')) hideTip(); });
+$('nav').addEventListener('focusin', e => { const it = e.target.closest('.item'); if (it && it.matches(':focus-visible')) showTip(it, true); });
+$('nav').addEventListener('focusout', hideTip);
+$('nav').addEventListener('pointerdown', hideTip);
+
+/* Cerrar sesión: confirma con diálogo (como ConfirmSheet de la app, tono peligro). Foco en Cancelar; Escape o clic fuera cierra. */
+const scrim = $('dlgScrim');
+function openDlg(){ scrim.classList.add('is-on'); scrim.setAttribute('aria-hidden','false'); $('dlgCancel').focus(); }
+function closeDlg(){ scrim.classList.remove('is-on'); scrim.setAttribute('aria-hidden','true'); $('logoutBtn').focus(); }
+$('logoutBtn').addEventListener('click', openDlg);
+$('dlgCancel').addEventListener('click', closeDlg);
+$('dlgOk').addEventListener('click', () => { closeDlg(); say('Cierra la sesión y vuelve a <code>/login</code>'); });
+scrim.addEventListener('click', e => { if (e.target === scrim) closeDlg(); });
+scrim.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDlg();
+  if (e.key === 'Tab'){ const a = $('dlgCancel'), b = $('dlgOk');            /* el foco no sale del diálogo */
+    if (e.shiftKey && document.activeElement === a){ e.preventDefault(); b.focus(); }
+    else if (!e.shiftKey && document.activeElement === b){ e.preventDefault(); a.focus(); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+
+/* Celular: la maqueta móvil (inicio.html) dentro del mismo archivo, con el mismo rol y tema */
+function syncPhone(){
+  if (PAGES[page]) return;
+  const f = $('phone'), key = `embed=1&theme=${theme}&role=${role}&data=${dataMode}`;
+  if (f.dataset.key === key) return;
+  f.dataset.key = key; f.dataset.qs = key + vtq();   /* el color no entra en la clave: cambia por mensaje, sin recargar */
+  let html = $('mobile-src').textContent.split('<'+'\\/script>').join('</'+'script>');
+  if (vt.on) html = html.replace(/<svg class="hero__mark"[\s\S]*?<\/svg>/, '').replace(/KABUTT/g, 'Tu tienda');   /* sin emblema ni nombre de marca en el código del celular */
+  f.srcdoc = html;
+}
+window.addEventListener('load', () => {
+  const q = new URLSearchParams(location.search);
+  setTema(q.get('tema'));
+  setVista(q.get('vista'));
+  render();
+  if (vt.on){ $('hola').textContent = 'Hola, Ana'; vt.brand(); }
+  if (PAGES[MOD[q.get('pagina')]]) go(MOD[q.get('pagina')]);
+});
+</script>
+</body>
+</html>

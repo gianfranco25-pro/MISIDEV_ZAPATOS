@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import heroPosImg from '@assets/hero-zapateria-pos.jpg';
+import { SAMPLE_SIZES, SAMPLE_STOCK } from '@data/pricing';
+
+const defaultSize = 39;
+const defaultRow = SAMPLE_STOCK[defaultSize]!;
+---
+
+<section class="hero on-brand" aria-labelledby="hero-title">
+  <div class="hero-scene-wrap">
+    <div class="hero-scene" id="hero-scene">
+      <Image
+        src={heroPosImg}
+        width={1200}
+        height={896}
+        format="webp"
+        quality={82}
+        alt="Mostrador de zapatería con una tablet y una caja de calzado con etiqueta QR. La pantalla de la tablet muestra un ejemplo con datos de muestra."
+        loading="eager"
+        fetchpriority="high"
+      />
+      <section class="tablet-screen" aria-labelledby="stock-title">
+        <div class="ts-bar">
+          <h2 id="stock-title">Consulta de stock</h2>
+          <p>Ejemplo con datos de muestra</p>
+        </div>
+        <div class="ts-body">
+          <p class="ts-model">
+            <span>Botín de cuero negro</span>
+            <output class="ts-talla" id="stock-size" for="stock-sizes">{defaultSize}</output>
+          </p>
+          <div class="ts-sizes" id="sizes-home">
+            <div class="size-block" id="size-block">
+              <p class="etq-label" id="stock-sizes-label">Elige una talla</p>
+              <div class="size-run" id="stock-sizes" role="group" aria-labelledby="stock-sizes-label">
+                {SAMPLE_SIZES.map((size, idx) => (
+                  <button
+                    class="size-btn"
+                    type="button"
+                    data-size={size}
+                    aria-pressed={size === defaultSize ? 'true' : 'false'}
+                    style={`--i:${idx}`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <dl class="ts-results" id="stock-results" aria-live="polite">
+            <div><dt>Tienda</dt><dd id="stock-tienda"><b>{defaultRow[0]}</b><span class="visually-hidden"> pares</span></dd></div>
+            <div><dt>Almacén</dt><dd id="stock-almacen"><b>{defaultRow[1]}</b><span class="visually-hidden"> pares</span></dd></div>
+            <div><dt>Segunda tienda</dt><dd id="stock-segunda"><b>{defaultRow[2]}</b><span class="visually-hidden"> pares</span></dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="shell hero-inner">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span>Sistema de ventas</span> <span>e inventario</span> <span>para zapaterías.</span></h1>
+      <p class="hero-lead">Ventas rápidas, stock por talla con QR, traslados entre locales y comisiones en un solo sistema.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#campana" id="hero-main-cta">Ver combos y planes</a>
+        <a class="btn btn-outline" href="#cotizador">Simular cotización</a>
+      </div>
+      <div class="hero-sizes-slot" id="sizes-slot"></div>
+    </div>
+  </div>
+</section>

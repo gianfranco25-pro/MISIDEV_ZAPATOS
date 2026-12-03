@@ -1,0 +1,26 @@
+---
+import { FAQS } from '@data/content';
+---
+
+<section class="faq layer" id="preguntas" aria-labelledby="faq-title">
+  <div class="shell faq-grid">
+    <div class="faq-head" data-reveal>
+      <h2 id="faq-title">Preguntas frecuentes.</h2>
+      <p class="lead">Respuestas directas sobre sedes, stock compartido, renovación de nube y elección de plan.</p>
+    </div>
+    <div class="faq-list" id="faq-list">
+      {FAQS.map((item) => (
+        <details name="faq">
+          <summary>
+            <span>{item.question}</span>
+            <svg class="tier-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path class="v" d="M12 5v14"></path>
+            </svg>
+          </summary>
+          <p class="faq-answer">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

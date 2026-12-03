@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PromoBanner from '@components/PromoBanner.astro';
+import Header from '@components/Header.astro';
+import Hero from '@components/Hero.astro';
+import Campaign from '@components/Campaign.astro';
+import Operations from '@components/Operations.astro';
+import SystemPreview from '@components/SystemPreview.astro';
+import Plans from '@components/Plans.astro';
+import CloudSection from '@components/CloudSection.astro';
+import OnlineShowcase from '@components/OnlineShowcase.astro';
+import Faq from '@components/Faq.astro';
+import InfoPanels from '@components/InfoPanels.astro';
+import FooterAndDialog from '@components/FooterAndDialog.astro';
+---
+
+<BaseLayout>
+  <a class="skip-link" href="#contenido">Ir al contenido principal</a>
+  <PromoBanner />
+  <Header />
+
+  <main id="contenido" tabindex="-1">
+    <Hero />
+    <Campaign />
+    <Operations />
+    <SystemPreview />
+    <Plans />
+    <CloudSection />
+    <OnlineShowcase />
+    <Faq />
+    <section class="closing on-brand" aria-labelledby="closing-title">
+      <div class="shell closing-inner">
+        <h2 id="closing-title">Calcula tu pago único y tu nube anual en un minuto.</h2>
+        <a class="btn btn-primary" href="#cotizador">Simular mi cotización</a>
+      </div>
+    </section>
+    <InfoPanels />
+  </main>
+
+  <FooterAndDialog />
+</BaseLayout>

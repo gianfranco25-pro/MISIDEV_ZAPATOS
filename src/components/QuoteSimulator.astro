@@ -1,0 +1,209 @@
+---
+import { ONLINE_TIER_LIST, PLAN_LIST, STOCK_MAX, STOCK_PRESETS } from '@data/pricing';
+import { formatMoney } from '@domain/quote';
+---
+
+<aside class="quote-box" id="cotizador" aria-labelledby="quote-title">
+  <div class="quote-box-head">
+    <div>
+      <h3 id="quote-title">Simula tu inversión</h3>
+      <p class="quote-sub">Combina tu paquete de sistema con tienda online opcional y arma tus fechas de pago.</p>
+    </div>
+    <button class="promo-switch" id="promo-toggle" type="button" aria-pressed="true" data-promo-only>
+      <span class="ps-track" aria-hidden="true"><i class="ps-thumb"></i></span>
+      <span class="ps-copy">
+        <strong>Campaña Navidad activa</strong>
+        <small>60 días 0% · 8 meses Nube · hasta 24 dic</small>
+      </span>
+    </button>
+  </div>
+
+  <div class="quote-cols">
+    <div class="quote-controls">
+      <fieldset class="quote-fieldset">
+        <legend>Paquete del sistema (tienda física)</legend>
+        <div class="seg-group" role="group" aria-label="Seleccionar paquete del sistema">
+          {PLAN_LIST.map((plan, idx) => (
+            <button class="seg-btn" type="button" data-plan-choice={plan.key} aria-pressed={idx === 0 ? 'true' : 'false'}>
+              <span>{plan.shortName}</span>
+              <small data-price-of={plan.key}>{formatMoney(plan.price)}</small>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="quote-fieldset">
+        <legend>Sumar página web (Combo -10%)</legend>
+        <div class="seg-group seg-group-4" role="group" aria-label="Sumar tienda online opcional">
+          <button class="seg-btn" type="button" data-web-choice="none" aria-pressed="true">
+            <span>Solo sistema</span>
+            <small>Sin web</small>
+          </button>
+          {ONLINE_TIER_LIST.map((tier) => (
+            <button class="seg-btn" type="button" data-web-choice={tier.key} aria-pressed="false">
+              <span>+ {tier.shortName}</span>
+              <small>Desde {formatMoney(tier.price)}</small>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="quote-fieldset">
+        <legend>Modalidad de pago inicial</legend>
+        <div class="seg-group seg-group-2" role="group" aria-label="Seleccionar modalidad de pago inicial">
+          <button class="seg-btn" type="button" data-pay-mode="30d" aria-pressed="true">
+            <span>Hasta 30 días</span>
+            <small>1 a 3 partes · 0%</small>
+          </button>
+          <button class="seg-btn" type="button" data-pay-mode="60d" aria-pressed="false">
+            <span>Hasta 60 días</span>
+            <small id="pay-60d-sub">Máx. 2&nbsp;meses&nbsp;·&nbsp;+5%</small>
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="quote-row">
+        <fieldset class="quote-fieldset">
+          <legend>Número de partes</legend>
+          <div class="seg-group seg-parts" role="group" aria-label="Seleccionar número de partes" aria-describedby="parts-help">
+            <button class="seg-btn" type="button" data-parts="1" aria-pressed="true" aria-label="1 parte">1</button>
+            <button class="seg-btn" type="button" data-parts="2" aria-pressed="false" aria-label="2 partes">2</button>
+            <button class="seg-btn" type="button" data-parts="3" aria-pressed="false" aria-label="3 partes">3</button>
+          </div>
+          <span class="visually-hidden" id="parts-help">Al contado no lleva recargo: con 60 días se paga en 2 o 3 partes.</span>
+        </fieldset>
+        <div class="quote-field">
+          <label for="quote-start">Fecha de inicio</label>
+          <input class="date-input" id="quote-start" type="date" aria-describedby="schedule-msg" />
+        </div>
+      </div>
+
+      <div class="stock-controls">
+        <label for="quote-stock">Total de pares y accesorios en stock</label>
+
+        <div class="preset-row" role="group" aria-label="Tamaños de inventario habituales">
+          {STOCK_PRESETS.map((preset) => (
+            <button
+              class="chip"
+              type="button"
+              data-stock-preset={preset.value}
+              aria-pressed={preset.value === 10000 ? 'true' : 'false'}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="stock-inputs">
+          <input
+            class="stock-range"
+            id="quote-range"
+            type="range"
+            min="0"
+            max={STOCK_MAX}
+            step="500"
+            value="10000"
+            aria-label="Ajustar unidades en stock con deslizador"
+          />
+          <input
+            class="stock-number"
+            id="quote-stock"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            value="10000"
+            enterkeyhint="done"
+            aria-describedby="quote-hint quote-empty quote-error"
+          />
+        </div>
+
+        <p class="quote-hint" id="quote-hint">Suma el stock habitual entre todas tus tiendas y depósitos.</p>
+        <p class="quote-state" id="quote-empty" hidden>Escribe cuántas unidades manejas para calcular el tramo anual de nube.</p>
+        <p class="quote-state is-error" id="quote-error" role="alert" hidden>Escribe un número entero igual o mayor a 0 (sin decimales ni negativos).</p>
+      </div>
+    </div>
+
+    <div class="quote-result">
+      <div class="quote-total" aria-live="polite" aria-atomic="true">
+        <div class="qt-top">
+          <p class="qt-label" id="quote-label">Pago inicial total</p>
+          <p class="qt-savings" id="quote-savings" hidden></p>
+        </div>
+        <div class="qt-price-wrap">
+          <s class="qt-before" id="quote-before" hidden></s>
+          <p class="qt-amount" id="quote-initial">{formatMoney(PLAN_LIST[0]!.price)}</p>
+        </div>
+        <p class="pay-note" id="quote-pay-note">Sin interés: hasta en 3 partes dentro de 30&nbsp;días.</p>
+        <p class="bonus-note" id="quote-bonus-note" hidden>Incluye carga inicial de tus primeros modelos en la web.</p>
+        <dl class="quote-meta">
+          <div>
+            <dt id="quote-cloud-dt">Nube (meses 1 al 8)</dt>
+            <dd id="quote-cloud-dd">Incluido (S/&nbsp;0 · +2 meses)</dd>
+          </div>
+          <div>
+            <dt id="quote-renew-dt">Renovación anual (mes&nbsp;9)</dt>
+            <dd class="renew" id="quote-renewal" hidden></dd>
+            <dd id="quote-annual">S/&nbsp;280 al año</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="schedule">
+        <ol class="parts" id="parts" aria-label="Cronograma de pagos">
+          <li class="part"><span class="ps-name">1.ª parte</span><span class="ps-day">Día 0</span><span class="ps-amt">S/&nbsp;426</span></li>
+          <li class="part"><span class="ps-name">2.ª parte</span><span class="ps-day">Día 15</span><span class="ps-amt">S/&nbsp;426</span></li>
+          <li class="part"><span class="ps-name">3.ª parte</span><span class="ps-day">Día 30</span><span class="ps-amt">S/&nbsp;425</span></li>
+        </ol>
+        <div class="cal-single" id="cal-single" hidden>
+          <div>
+            <p class="cs-title">Pago único al contado</p>
+            <p class="cs-sub" id="cal-single-date">Programado para hoy</p>
+          </div>
+          <p class="cs-amt" id="cal-single-amt">{formatMoney(PLAN_LIST[0]!.price)}</p>
+        </div>
+        <div class="cal-ui" id="cal-ui" hidden>
+          <div class="cal-top">
+            <p class="cal-lead" id="cal-lead">Elige tus días de pago</p>
+            <button class="cal-auto" id="cal-auto" type="button">Repartir fechas</button>
+          </div>
+          <div class="part-chips" id="part-chips" data-count="3" role="group" aria-label="Partes del pago">
+            <button class="part-chip" type="button" data-chip="0" aria-pressed="true"><span class="pc-n">1.ª parte</span><span class="pc-d">Día 0</span><span class="pc-a">S/&nbsp;426</span></button>
+            <button class="part-chip" type="button" data-chip="1" aria-pressed="false"><span class="pc-n">2.ª parte</span><span class="pc-d">Día 15</span><span class="pc-a">S/&nbsp;426</span></button>
+            <button class="part-chip" type="button" data-chip="2" aria-pressed="false"><span class="pc-n">3.ª parte</span><span class="pc-d">Día 30</span><span class="pc-a">S/&nbsp;425</span></button>
+          </div>
+          <div class="cal" id="cal">
+            <div class="cal-head">
+              <button class="cal-nav" id="cal-prev" type="button" aria-label="Mes anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+              </button>
+              <p class="cal-title" id="cal-title">diciembre 2026</p>
+              <button class="cal-nav" id="cal-next" type="button" aria-label="Mes siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+              </button>
+            </div>
+            <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-title" aria-describedby="cal-lead">
+              <div class="cal-row cal-dow" role="row">
+                <span role="columnheader" aria-label="lunes">Lu</span>
+                <span role="columnheader" aria-label="martes">Ma</span>
+                <span role="columnheader" aria-label="miércoles">Mi</span>
+                <span role="columnheader" aria-label="jueves">Ju</span>
+                <span role="columnheader" aria-label="viernes">Vi</span>
+                <span role="columnheader" aria-label="sábado">Sá</span>
+                <span role="columnheader" aria-label="domingo">Do</span>
+              </div>
+              <div class="cal-body" id="cal-body"></div>
+            </div>
+          </div>
+        </div>
+        <p class="quote-msg" id="schedule-msg" aria-live="polite"></p>
+        <p class="visually-hidden" id="schedule-live" aria-live="polite"></p>
+      </div>
+
+      <div class="quote-footer-actions">
+        <button class="btn btn-primary" id="copy-quote-btn" type="button">Copiar resumen de cotización</button>
+        <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</aside>

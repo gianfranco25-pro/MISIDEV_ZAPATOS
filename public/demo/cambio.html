@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambio · Paso a paso</title>
+<link href="vendor/geist.css" rel="stylesheet">
+<link rel="stylesheet" href="nueva-base.css?v=20261117e">
+<script src="vendor/lucide.min.js" defer></script>
+<script src="pay-logos.js?v=20261117e"></script>
+<script src="nueva-core.js?v=20261117e"></script>
+<!--
+  Cambio con el mismo patrón que la Nueva venta C (paso a paso). Copia SaleExchangeLookup + SaleExchangeForm:
+  1 Vendido: escanear el par vendido abre su venta (resolveSaleForExchange) y lo deja elegido; se puede elegir otro par de la venta.
+  2 Nuevo: escanear el par nuevo (debe existir, estar disponible y ser distinto) y escribir el «Precio dejado».
+  3 Diferencia: Pagado / Precio nuevo / Diferencia o Saldo a favor; motivo y observación.
+     Admin (aftersales.confirm): método y referencia del cobro y «Confirmar cambio».
+     Otros roles: «Diferencia pendiente · Admin o caja confirma el cobro» y «Enviar cambio» (queda para aprobación).
+  Confirmación con los mismos textos de ConfirmSheet. Laptop/tablet: el cambio se resume a la derecha (como «Esta venta» en la C).
+-->
+<style>
+.head a{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border-radius:12px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 16px 0}
+.steps button{display:flex;flex-direction:column;gap:7px;padding:6px 0 4px;text-align:left;font-size:12.5px;font-weight:600;color:var(--muted)}
+.steps button::before{content:"";height:4px;border-radius:2px;background:var(--press);transition:background-color 200ms}
+.steps button.done::before,.steps button[aria-current="step"]::before{background:var(--ink)}
+.steps button[aria-current="step"]{color:var(--ink)}
+.steps button:disabled{cursor:default}
+.scroll{position:absolute;left:0;right:0;top:142px;bottom:0;overflow-y:auto;scrollbar-width:none;padding:10px 16px 110px}
+.scroll::-webkit-scrollbar{display:none}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:12px 16px 26px;background:linear-gradient(to bottom,transparent,var(--page) 16px)}
+.bar .btn,.cart__ft .btn{width:100%;height:54px;border-radius:16px}
+.bar .btn em,.cart__ft .btn em{font-style:normal;font-weight:500;opacity:.7}
+
+.cam{height:300px}
+.tip{margin:10px 4px 0;font-size:13.5px;color:var(--muted)}
+.sale{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card)}
+.sale b{display:block;font-size:15px;font-weight:600}
+.sale span{display:block;font-size:13px;color:var(--muted)}
+.sale button{flex:none;height:36px;padding:0 12px;border-radius:11px;background:var(--soft);font-size:13px;font-weight:600;color:var(--ink-2)}
+.lbl{margin:16px 4px 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pairs{display:grid;gap:8px}
+.pair{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;background:var(--card);border:1.5px solid transparent;text-align:left;transition:border-color 150ms}
+.pair[aria-checked="true"]{border-color:var(--ink)}
+.pair.is-closed{opacity:.6;cursor:default}
+.sw{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1px var(--line) inset}
+.sw.light{color:#3a3832}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-size:15px;font-weight:600}
+.tx span{display:block;font-size:13px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span i{font-style:normal;font-weight:600;color:var(--ink-2)}
+.pair__r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:15px;font-weight:600}
+.pair__r svg{color:var(--ink)}
+.state{padding:3px 8px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600;color:var(--muted)}
+.prod{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;border-radius:20px;background:var(--card)}
+.prod__x{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.prod__k{flex:none;padding:3px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-size:12px;font-weight:600}
+.amt{margin-top:14px;text-align:center}
+.amt small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.amt output{display:block;margin-top:2px;font-size:54px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.amt output i{font-style:normal;font-size:24px;font-weight:600;color:var(--muted);margin-right:6px;vertical-align:16px}
+.amt output.zero{color:#c4c4ca}
+.amt p{margin:4px 0 0;font-size:13px;color:var(--muted);min-height:18px}
+.amt p b{font-weight:600}.amt p b.charge{color:var(--warn)}.amt p b.refund{color:var(--info)}.amt p b.ok{color:var(--ok)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.pad button{height:54px;border-radius:15px;background:var(--card);font-size:24px;font-weight:500;transition:transform 90ms var(--ease),background-color 90ms}
+.pad button:active{transform:scale(.95);background:var(--press)}
+.pad button.k{background:transparent}
+.quote{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:18px;background:var(--card);overflow:hidden}
+.quote div{padding:12px 12px 13px;min-width:0}
+.quote div + div{border-left:1px solid var(--line)}
+.quote span{display:block;font-size:12.5px;color:var(--muted)}
+.quote strong{display:block;margin-top:2px;font-size:17px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+.quote .is-charge strong{color:var(--warn)}.quote .is-refund strong{color:var(--info)}
+.quote p{grid-column:1/-1;margin:0;padding:10px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mg button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 8px;border-radius:14px;border:1.5px solid transparent;background:var(--card);font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.mg button span{width:30px;height:30px;border-radius:8px;overflow:hidden}
+.mg button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--card)}
+/* Paso 3: una sola cifra protagonista y el cobro debajo, sin cajas dentro de cajas */
+.dif{padding:8px 0 2px;text-align:center}
+.dif small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.dif small.charge{color:var(--warn)}.dif small.refund{color:var(--info)}
+.dif output{display:block;margin-top:2px;font-size:54px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.dif output i{font-style:normal;font-size:24px;font-weight:600;color:var(--muted);margin-right:6px;vertical-align:16px}
+.dif output span{color:var(--muted)}
+.dif p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+.dif p b{font-weight:600;color:var(--ink-2)}
+.pend{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:13.5px;font-weight:600;color:var(--warn)}
+.ref{margin-top:8px}
+/* Motivo y observación: filas compactas que se abren al tocarlas */
+.mrow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:14px;background:var(--card);text-align:left;font-size:14.5px}
+#motBtn{margin-top:16px}
+.mrow__k{flex:none;font-weight:600;color:var(--muted);font-size:13.5px}
+.mrow__v{flex:1;min-width:0;text-align:right;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow__v.is-empty{color:var(--muted);font-weight:500}
+.mrow svg{color:var(--muted)}
+.mrow[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.links{display:flex;gap:8px;margin-top:16px}
+.links button{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:13px;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.links button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links button[aria-expanded="true"]{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fld{margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fld label{display:block;margin:0 4px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+
+/* Panel derecho (laptop/tablet): «Este cambio» */
+.cart{flex-direction:column;min-height:0;background:var(--card)}
+.cart__h{display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 10px}
+.cart__h h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.cart__h span{font-size:13px;color:var(--muted)}
+.cart__ls{flex:1;min-height:0;overflow-y:auto;padding:0 14px}
+.slot{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--soft)}
+.slot--empty{border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-size:13.5px}
+.slot small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.slot .sw{width:38px;height:38px}
+.arrow{display:grid;place-items:center;height:28px;color:var(--muted)}
+.cart .quote{margin-top:14px;grid-template-columns:1fr;background:transparent;border-radius:0}
+.cart .quote div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 2px}
+.cart .quote div + div{border-left:0;border-top:1px solid var(--line)}
+.cart__empty{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px 28px;text-align:center;font-size:14px;line-height:1.45;color:var(--muted)}
+.cart__empty span{width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--ink-2)}
+.cart__ft{padding:16px 20px 20px;border-top:1px solid var(--line)}
+@container (min-width:640px){
+  .head,.steps{width:min(560px,calc(100% - 48px));margin-inline:auto;padding-inline:0}
+  .steps{margin-top:14px}
+  #view{max-width:560px;margin:0 auto}
+  .bar{display:none}
+  .cam{height:340px}
+  .amt output{font-size:64px}
+  .pad{max-width:420px;margin-inline:auto}
+  .pad button{height:58px}
+  .lbl:first-child{margin-top:0}
+  .q-in-view{display:none}
+}
+html[data-embed="desk"] :is(.sale,.pair,.quote,.mrow,.mg button){border:1px solid var(--line)}
+html[data-embed="desk"] .mg button[aria-pressed="true"]{border:1.5px solid var(--ink)}
+html[data-embed="desk"] .pair[aria-checked="true"]{border:1.5px solid var(--ink)}
+html[data-embed="desk"] .cart .quote{border:0;border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+html[data-theme="dark"] .amt output.zero{color:#4a463f}
+@media (hover:hover) and (pointer:fine){.pair:not([aria-checked="true"]):not(.is-closed):hover{border-color:var(--line)}}
+</style>
+<script src="vitrina.js?v=misidev-redesign-20"></script>
+</head>
+<body>
+<div class="demo">Maqueta <span class="cur">Cambio · Paso a paso</span> <span class="vw" role="group" aria-label="Tamaño de pantalla"></span> Toca la cámara para simular. Prueba también: <b>KB-0102</b> (vendido) o <b>KB-0278</b>.</div>
+<div class="app" id="app">
+  <div class="shell">
+    <div class="work">
+      <div class="sbar">9:41</div>
+      <header class="head"><h1>Cambio</h1><a href="ventas.html?section=resumen" data-host="ventas" aria-label="Salir a Ventas"><i data-lucide="x" style="width:22px;height:22px"></i></a></header>
+      <nav class="steps" id="steps" aria-label="Pasos del cambio"></nav>
+      <main class="scroll" id="scroll"><div id="view"></div></main>
+    </div>
+    <aside class="cart" id="cart" aria-label="Este cambio"></aside>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="Confirmar cambio"><div id="sheetB"></div></section>
+</div>
+<script>
+const ROLE = QS.get('role') === 'colaborador' ? 'colaborador' : 'admin';
+const ADMIN = ROLE === 'admin';            /* canConfirmAfterSale: admin con aftersales.confirm */
+const wide = () => EMBED === 'desk';
+const base = c => (c || '').trim().toUpperCase().replace(/-(IZQ|DER|I|D)$/, '');
+
+/* Venta de ejemplo (la #1041 del resumen: 2 pares de S/ 259) y su índice por código vendido */
+const SALES = {1041:{id:1041, t:'10:05', seller:'Vendedor 1', pay:'efectivo', details:[
+  {code:'KB-0277', p:'[Modelo B]', color:'Camel', size:'41', left:'Tienda Centro', right:'Depósito', price:259, sw:'#a8743f'},
+  {code:'KB-0280', p:'[Modelo C]', color:'Blanco', size:'41', left:'Depósito', right:'Depósito', price:259, sw:'#d9d6cf'}]}};
+SALES[1842] = {id:1842, t:'09:12', seller:'Vendedor 2', pay:'tarjeta', details:[   /* la venta que muestra Escanear para KB-0102 */
+  {code:'KB-0102', p:'[Modelo C]', color:'Blanco', size:'38', left:'Tienda Centro', right:'Tienda Centro', price:199, sw:'#d9d6cf'}]};
+const SOLD = {'KB-0277':1041, 'KB-0280':1041, 'KB-0102':1842};
+/* Inventario para el par nuevo (resolveAvailableExchangeInventoryItem) */
+const INV = {
+  'KB-0512':{p:'[Modelo G]', color:'Negro', size:'41', left:'Tienda Centro', right:'Tienda Centro', sw:'#1c1c1c', estado:'disponible'},
+  'KB-0278':{p:'[Modelo B]', color:'Camel', size:'42', left:'Galería Norte', right:'Galería Norte', sw:'#a8743f', estado:'disponible'},
+  'KB-0102':{p:'[Modelo D]', color:'Blanco', size:'38', left:'—', right:'—', sw:'#d9d6cf', estado:'vendido'}
+};
+const LIGHT = ['#d9d6cf'];
+const FR = `<svg class="cam__fr" viewBox="0 0 76 76" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M2 20V10a8 8 0 0 1 8-8h10M56 2h10a8 8 0 0 1 8 8v10M74 56v10a8 8 0 0 1-8 8H56M20 74H10a8 8 0 0 1-8-8V56"/></svg>`;
+
+let step = 1, sale = null, prev = '', cam1 = true, man1 = false, msg1 = null;
+let neu = null, cam2 = true, man2 = false, msg2 = null, buf = '', price = 0, demo2 = 0;
+let method = 'efectivo', ref = '', reason = 'Cambio solicitado por cliente', obs = '';
+
+const prevD = () => sale && sale.details.find(d => d.code === prev);
+const diff = () => Math.round((price - (prevD()?.price || 0)) * 100) / 100;
+const swc = d => LIGHT.includes(d.sw) ? 'sw light' : 'sw';
+const locs = d => d.left === d.right ? `<i>I·D</i> ${d.left}` : `<i>I</i> ${d.left} · <i>D</i> ${d.right}`;
+const diffLabel = d => d > 0 ? ['Diferencia', 'is-charge'] : d < 0 ? ['Saldo a favor', 'is-refund'] : ['Sin diferencia', ''];
+
+function stepsBar(){
+  const s = [[1,'Vendido', true],[2,'Nuevo', !!prevD()],[3,'Diferencia', !!neu && price > 0]];
+  return s.map(([n, t, ok]) => `<button type="button" data-step="${n}" ${n === step ? 'aria-current="step"' : ''} class="${n < step ? 'done' : ''}" ${ok ? '' : 'disabled'}>${t}</button>`).join('');
+}
+function camera(on, id, tip, toggles){
+  return on ? `<div class="cam"><button type="button" class="cam__read" id="${id}" aria-label="Simular lectura del QR (maqueta)">${FR}<span class="cam__tip">${tip}</span></button>
+      <span class="pill">Detectando</span><button type="button" class="cam__off" data-cam="${toggles}" aria-label="Apagar cámara">${ic('camera-off',18)}</button>
+      <div class="cam__tools"><button type="button" data-man="${toggles}" aria-pressed="${toggles === 1 ? man1 : man2}">${ic('keyboard',16)}Código</button></div></div>`
+    : `<button type="button" class="btn btn--soft" data-cam="${toggles}" style="width:100%">${ic('camera',18)}Encender cámara</button>`;
+}
+function manual(show, id, ph){
+  return show ? `<div class="code"><input class="in" id="${id}" placeholder="${ph}" aria-label="${ph}" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="button" class="btn btn--ink" data-val="${id}">Validar</button></div>` : '';
+}
+const err = m => m ? `<p class="err" role="alert">${ic('circle-alert',15,2.4)}${m}</p>` : '';
+
+function p1(){
+  if (!sale) return camera(cam1, 'read1', 'Apunta al QR del par vendido', 1) + manual(man1 || !cam1, 'code1', 'Código vendido') +
+    `<div aria-live="polite">${err(msg1)}</div><p class="tip">Escanea, sube una foto o escribe el código vendido.</p>`;
+  const closed = [];   /* detalles ya cambiados o devueltos: se muestran sin poder elegirse */
+  return `<div class="sale"><div><b>Venta #${sale.id}</b><span>Hoy ${sale.t} · ${sale.seller} · ${PAYN[sale.pay]}</span></div><button type="button" id="otra">Otra venta</button></div>
+    <div class="lbl">¿Qué par se cambia? · ${plural(sale.details.length, 'disponible', 'disponibles')} para cambio</div>
+    <div class="pairs" role="radiogroup" aria-label="Producto vendido">${sale.details.map(d => `<button type="button" class="pair" role="radio" aria-checked="${d.code === prev}" data-prev="${d.code}">
+      <span class="${swc(d)}" style="background:${d.sw}">${ic('footprints',20)}</span>
+      <span class="tx"><b>${d.code}</b><span>${d.p} · ${d.color} · Talla ${d.size}</span><span>${locs(d)}</span></span>
+      <span class="pair__r">${money.format(d.price)}${d.code === prev ? ic('circle-check',17,2.2) : ''}</span></button>`).join('')}${closed.join('')}</div>`;
+}
+
+function p2(){
+  const d = prevD();
+  if (!neu) return `<div class="prod"><span class="${swc(d)}" style="background:${d.sw}">${ic('footprints',20)}</span><span class="tx"><b>Sale ${d.code}</b><span>${d.p} · ${d.color} · T ${d.size} · Pagado ${money.format(d.price)}</span></span></div>
+    <div class="lbl">Par nuevo</div>` + camera(cam2, 'read2', 'Apunta al QR del par nuevo', 2) + manual(man2 || !cam2, 'code2', 'Código nuevo') + `<div aria-live="polite">${err(msg2)}</div>`;
+  return `<div class="prod"><span class="${swc(neu)}" style="background:${neu.sw}">${ic('footprints',20)}</span>
+      <span class="tx"><b>${neu.code}</b><span>${neu.p} · ${neu.color} · Talla ${neu.size}</span><span>${locs(neu)}</span></span>
+      <span class="prod__k">Disponible</span><button type="button" class="prod__x" id="rescan" aria-label="Escanear otro par nuevo">${ic('rotate-ccw',18)}</button></div>
+    <div class="amt"><small>Precio dejado</small><output id="amt" class="${price > 0 ? '' : 'zero'}" aria-live="polite"><i>S/</i>${buf || '0'}</output><p id="amtNote">${note()}</p></div>
+    <div class="pad" role="group" aria-label="Teclado de precio">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k =>
+      `<button type="button" data-k="${k}" class="${k === '.' || k === 'del' ? 'k' : ''}" aria-label="${k === 'del' ? 'Borrar' : k === '.' ? 'Punto decimal' : k}">${k === 'del' ? ic('delete',24) : k}</button>`).join('')}</div>`;
+}
+function note(){
+  const p = prevD().price;
+  if (!(price > 0)) return `Pagado <b>${money.format(p)}</b> · escribe el precio del par nuevo`;
+  const d = diff();
+  return d > 0 ? `<b class="charge">Diferencia ${money.format(d)}</b> · se cobra al cliente` : d < 0 ? `<b class="refund">Saldo a favor ${money.format(-d)}</b>` : `<b class="ok">Sin diferencia</b> · mismo precio pagado`;
+}
+
+function quote(cls){
+  const d = diff(), [l, c] = diffLabel(d);
+  return `<section class="quote ${cls || ''}" aria-live="polite"><div><span>Pagado</span><strong>${money.format(prevD().price)}</strong></div>
+    <div><span>Precio nuevo</span><strong>${money.format(price)}</strong></div><div class="${c}"><span>${l}</span><strong>${money.format(Math.abs(d))}</strong></div>
+    ${cls ? '' : '<p>Revisa la diferencia y confirma el cambio.</p>'}</section>`;
+}
+let motOpen = false, obsOpen = false;
+function p3(){
+  const d = diff(), [lbl, cls] = d > 0 ? ['Cobrar al cliente', 'charge'] : d < 0 ? ['Saldo a favor del cliente', 'refund'] : ['Sin diferencia', ''];
+  const [a, dec] = Math.abs(d).toFixed(2).split('.');
+  const hero = `<div class="dif q-in-view" aria-live="polite"><small class="${cls}">${lbl}</small>
+      <output><i>S/</i>${new Intl.NumberFormat('es-PE').format(+a)}<span>.${dec}</span></output>
+      <p>Pagó <b>${money.format(prevD().price)}</b> · Nuevo <b>${money.format(price)}</b></p></div>`;
+  const pend = d > 0 && !ADMIN ? `<p class="pend">${ic('clock',15,2.4)}Admin o caja confirma el cobro</p>` : '';
+  const pay = d > 0 && ADMIN ? `<div class="lbl">Método de pago</div>
+      <div class="mg" role="group" aria-label="Método de pago">${METHODS.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${method === k}"><span>${LOGO[k]}</span>${n}</button>`).join('')}</div>
+      <input class="in ref" id="ref" value="${ref}" placeholder="Referencia del cobro (opcional)" aria-label="Referencia del cobro" autocomplete="off">` : '';
+  return hero + pend + pay + `
+    <button type="button" class="mrow" id="motBtn" aria-expanded="${motOpen}"><span class="mrow__k">Motivo</span><span class="mrow__v">${reason.trim() || 'Sin motivo'}</span>${ic('pencil',16)}</button>
+    ${motOpen ? `<div class="fld"><label for="reason" class="sr">Motivo</label><input class="in" id="reason" value="${reason}" autocomplete="off"></div>` : ''}
+    <button type="button" class="mrow" id="obsBtn" aria-expanded="${obsOpen}"><span class="mrow__k">Observación</span><span class="mrow__v${obs.trim() ? '' : ' is-empty'}">${obs.trim() || 'Agregar (opcional)'}</span>${ic(obs.trim() ? 'pencil' : 'plus',16)}</button>
+    ${obsOpen ? `<div class="fld"><label for="obs" class="sr">Observación</label><input class="in" id="obs" value="${obs}" placeholder="Opcional" autocomplete="off"></div>` : ''}`;
+}
+
+function barBtn(){
+  if (step === 1){
+    if (!sale) return `<button type="button" class="btn" aria-disabled="true">Escanea el par vendido</button>`;
+    if (!prevD()) return `<button type="button" class="btn" aria-disabled="true">Elige el par vendido</button>`;
+    return `<button type="button" class="btn btn--ink" data-go="2">Escanear el nuevo${ic('arrow-right',18)}</button>`;
+  }
+  if (step === 2){
+    if (!neu) return `<button type="button" class="btn" aria-disabled="true">Escanea el par nuevo</button>`;
+    if (!(price > 0)) return `<button type="button" class="btn" aria-disabled="true">Escribe el precio dejado</button>`;
+    return `<button type="button" class="btn btn--ink" data-go="3">Ver diferencia${ic('arrow-right',18)}</button>`;
+  }
+  return `<button type="button" class="btn btn--ink" id="send">${ADMIN ? 'Confirmar cambio' : 'Enviar cambio'}</button>`;
+}
+
+/* Laptop/tablet: lo que sale, lo que entra y la diferencia, siempre a la vista */
+function cart(){
+  if (!sale) return `<header class="cart__h"><h2>Este cambio</h2></header>
+    <div class="cart__empty"><span>${ic('arrow-left-right',26)}</span>Escanea el QR del par vendido para abrir su venta.</div><div class="cart__ft">${barBtn()}</div>`;
+  const d = prevD();
+  const slot = (x, k, empty) => x ? `<div class="slot"><span class="${swc(x)}" style="background:${x.sw}">${ic('footprints',18)}</span><span class="tx"><small>${k}</small><b>${x.code}</b><span>${x.p} · ${x.color} · T ${x.size}</span></span></div>` : `<div class="slot slot--empty">${empty}</div>`;
+  return `<header class="cart__h"><h2>Este cambio</h2><span>Venta #${sale.id}</span></header>
+    <div class="cart__ls">${slot(d, 'Sale', 'Elige el par vendido')}<div class="arrow" aria-hidden="true">${ic('arrow-down',18)}</div>${slot(neu, 'Entra', 'Escanea el par nuevo')}
+      ${d && neu && price > 0 ? quote('in-cart') : ''}</div>
+    <div class="cart__ft">${barBtn()}</div>`;
+}
+function paint(){ if (wide()){ $('bar').innerHTML = ''; $('cart').innerHTML = cart(); } else { $('cart').innerHTML = ''; $('bar').innerHTML = barBtn(); } }
+function render(){
+  $('steps').innerHTML = stepsBar();
+  $('view').innerHTML = step === 1 ? p1() : step === 2 ? p2() : p3();
+  paint(); lucide.createIcons({attrs:{'aria-hidden':'true'}});
+}
+function go(n){ step = n; $('scroll').scrollTop = 0; render(); }
+
+/* Buscar la venta por el código vendido (useResolveSaleForExchange) */
+function lookup(raw){
+  const c = base(raw); msg1 = null;
+  if (!c){ msg1 = 'Escanea o escribe el código vendido'; render(); return; }
+  if (!SOLD[c]){ msg1 = 'No se pudo abrir. Revisa el código vendido o el QR.'; render(); return; }
+  sale = SALES[SOLD[c]]; prev = c; cam1 = false; navigator.vibrate?.(10);
+  render(); setTimeout(() => go(2), 450);
+}
+/* Validar el par nuevo: existe, está disponible y es distinto */
+function pickNew(raw){
+  const c = base(raw); msg2 = null;
+  if (!c){ msg2 = 'Escanea o escribe el código nuevo'; render(); return; }
+  if (c === prev){ msg2 = 'El producto nuevo debe ser distinto'; render(); return; }
+  const it = INV[c] || (SOLD[c] ? {estado:'vendido'} : null);
+  if (!it){ msg2 = 'El producto nuevo debe existir y estar disponible'; render(); return; }
+  if (it.estado !== 'disponible'){ msg2 = `El producto ${c} no está disponible para cambio. Estado actual: ${it.estado}`; render(); return; }
+  neu = {code:c, ...it}; buf = ''; price = 0; cam2 = false; navigator.vibrate?.(10); render();
+}
+function press(k){
+  let b = buf;
+  if (k === 'del') b = b.slice(0, -1);
+  else if (k === '.') { if (!b.includes('.')) b = (b || '0') + '.'; }
+  else { const [a, d] = b.split('.'); if (d !== undefined ? d.length < 2 : a.length < 6) b = (b === '0' ? '' : b) + k; }
+  buf = b; price = Math.max(parseFloat(b) || 0, 0);
+  const o = $('amt'); o.innerHTML = `<i>S/</i>${b || '0'}`; o.className = price > 0 ? '' : 'zero';
+  $('amtNote').innerHTML = note(); $('steps').innerHTML = stepsBar(); paint(); lucide.createIcons({attrs:{'aria-hidden':'true'}});
+}
+function reset(){ step = 1; sale = null; prev = ''; cam1 = true; man1 = false; msg1 = null; neu = null; cam2 = true; man2 = false; msg2 = null; buf = ''; price = 0; method = 'efectivo'; ref = ''; reason = 'Cambio solicitado por cliente'; obs = ''; motOpen = false; obsOpen = false; render(); }
+
+/* Confirmación: mismos textos que ConfirmSheet de SaleExchangeForm */
+function confirmEx(){
+  if (!reason.trim()){ say('Indica el motivo del cambio'); motOpen = true; render(); $('reason')?.focus(); return; }
+  const d = diff();
+  const text = !ADMIN ? `El cambio quedará pendiente con precio nuevo ${money.format(price)} para que administrador o caja lo acepte.`
+    : d > 0 ? `El cliente debe pagar ${money.format(d)} de diferencia antes de confirmar el cambio.`
+    : d < 0 ? `El cambio indica saldo a devolver por ${money.format(-d)}.` : 'Vas a registrar el cambio sin diferencia adicional.';
+  $('sheetB').innerHTML = `<h2>Confirmar cambio</h2><p>${text}</p><div class="sheet__acts"><button type="button" class="btn btn--soft" id="sheetNo">Revisar</button><button type="button" class="btn btn--ink" id="sheetOk">${ADMIN ? 'Confirmar cambio' : 'Enviar'}</button></div>`;
+  $('app').classList.add('sheet-on');
+  $('sheetNo').onclick = closeSheet; $('scrim').onclick = closeSheet;
+  $('sheetOk').onclick = () => { closeSheet(); say(ADMIN ? 'Cambio registrado' : 'Cambio enviado para aprobación'); reset(); };
+  setTimeout(() => $('sheetOk').focus(), 50);
+}
+
+const PAYN = {efectivo:'Efectivo', yape:'Yape', plin:'Plin', transferencia:'Transferencia', tarjeta:'Tarjeta'};
+const DEMO2 = ['KB-0512', 'KB-0278'];
+$('app').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
+  if (t.dataset.k){ press(t.dataset.k); return; }
+  if (t.dataset.step){ go(+t.dataset.step); return; }
+  if (t.dataset.go){ go(+t.dataset.go); return; }
+  if (t.id === 'read1'){ lookup('KB-0277-IZQ'); return; }
+  if (t.id === 'read2'){ pickNew(DEMO2[demo2++ % DEMO2.length]); return; }
+  if (t.dataset.val){ const v = $(t.dataset.val).value; t.dataset.val === 'code1' ? lookup(v) : pickNew(v); return; }
+  if (t.dataset.cam){ if (t.dataset.cam === '1') cam1 = !cam1; else cam2 = !cam2; render(); return; }
+  if (t.dataset.man){ if (t.dataset.man === '1') man1 = !man1; else man2 = !man2; render(); $(t.dataset.man === '1' ? 'code1' : 'code2')?.focus(); return; }
+  if (t.id === 'otra'){ sale = null; prev = ''; neu = null; buf = ''; price = 0; cam1 = true; render(); return; }
+  if (t.dataset.prev){ const was = prev; prev = prev === t.dataset.prev ? '' : t.dataset.prev; if (prev !== was && neu && neu.code === prev){ neu = null; } render(); return; }
+  if (t.id === 'rescan'){ neu = null; buf = ''; price = 0; cam2 = true; render(); return; }
+  if (t.dataset.m){ method = t.dataset.m; render(); return; }
+  if (t.id === 'motBtn'){ motOpen = !motOpen; render(); if (motOpen) $('reason').focus(); return; }
+  if (t.id === 'obsBtn'){ obsOpen = !obsOpen; render(); if (obsOpen) $('obs').focus(); return; }
+  if (t.id === 'send'){ confirmEx(); return; }
+});
+$('app').addEventListener('input', e => { const t = e.target; if (t.id === 'ref') ref = t.value; if (t.id === 'reason') reason = t.value; if (t.id === 'obs') obs = t.value; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'code1' || e.target.id === 'code2')){ e.preventDefault(); e.target.id === 'code1' ? lookup(e.target.value) : pickNew(e.target.value); return; }
+  if (step === 2 && neu && !e.target.matches('input')){
+    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === '.' || e.key === ',') press('.'); else if (e.key === 'Backspace') press('del');
+    else if (e.key === 'Enter') document.querySelector('#bar .btn--ink, #cart .btn--ink')?.click();
+  }
+});
+addEventListener('DOMContentLoaded', () => {
+  mountViews('cambio');
+  const c = QS.get('codigo');      /* llega desde Escanear o desde «Cambiar» en Ventas, como initialCode */
+  if (c && SOLD[base(c)]){ sale = SALES[SOLD[base(c)]]; prev = base(c); cam1 = false; step = 2; }
+  render();
+});
+</script>
+</body>
+</html>
